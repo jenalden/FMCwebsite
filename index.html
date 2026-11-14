@@ -4,214 +4,288 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Church of the First Mark</title>
-    <meta name="description" content="making things is sacred">
+    <meta name="description" content="Church of the First Mark — making things is sacred.">
     <meta property="og:title" content="Church of the First Mark">
-    <meta property="og:description" content="making things is sacred">
-    <meta property="og:image" content="https://www.firstmarkchurch.org/og-home.png">
-    <meta property="og:url" content="https://www.firstmarkchurch.org/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Church of the First Mark">
-    <meta name="twitter:description" content="making things is sacred">
-    <meta name="twitter:image" content="https://www.firstmarkchurch.org/og-home.png">
+    <meta property="og:description" content="Church of the First Mark — making things is sacred.">
+    <meta name="twitter:description" content="Church of the First Mark — making things is sacred.">
     <link rel="icon" type="image/png" href="logo.png">
-    <style>
-        @font-face {
-            font-family: 'Lindum';
-            src: url('Lindum-Regular.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Georgia', serif;
-            background: url('home.jpg') center center / cover no-repeat fixed;
-            min-height: 100vh;
-            color: #4a4a4a;
-            position: relative;
-        }
-
-        /* Navigation */
-        nav {
-            background: rgba(227, 188, 104, 0.95);
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-            position: relative;
-        }
-
-        .nav-logo {
-            cursor: pointer;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 2rem;
-        }
-
-        nav a {
-            color: #f5f5dc;
-            text-decoration: none;
-            font-size: 1.1rem;
-            transition: color 0.3s;
-            font-weight: 500;
-        }
-
-        nav a:hover {
-            color: #ffffff;
-        }
-
-        /* Main container */
-        .container {
-            text-align: center;
-            padding: 4rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            min-height: calc(100vh - 60px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* Home page specific */
-        .home-content {
-            background: none;
-            padding: 3rem;
-            position: relative;
-        }
-
-        h1 {
-            font-family: 'Lindum', serif;
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            color: #3a3a3a;
-            letter-spacing: 2px;
-        }
-
-        .tagline {
-            font-size: 1.5rem;
-            color: #4a4a4a;
-            font-style: italic;
-            margin-top: 1rem;
-        }
-
-        .home-logo {
-            max-width: 400px;
-            width: 100%;
-            height: auto;
-            margin-bottom: 2rem;
-        }
-
-        .nav-logo {
-            height: 40px;
-            width: auto;
-            margin-right: 2rem;
-            vertical-align: middle;
-        }
-
-        /* Content pages */
-        .content-box {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 3rem;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            max-width: 800px;
-            text-align: left;
-            position: relative;
-        }
-
-        .content-box h2 {
-            font-family: 'Lindum', serif;
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            color: #3a3a3a;
-        }
-
-        .content-box p {
-            font-size: 1.1rem;
-            line-height: 1.8;
-            margin-bottom: 1.2rem;
-            color: #4a4a4a;
-        }
-
-        .content-box a {
-            color: #5a5a5a;
-            text-decoration: underline;
-            font-weight: 600;
-        }
-
-        .content-box a:hover {
-            color: #2a2a2a;
-        }
-
-        /* Mobile responsiveness */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2.5rem;
-            }
-
-            .tagline {
-                font-size: 1.2rem;
-            }
-
-            .home-logo {
-                max-width: 250px;
-            }
-
-            .nav-logo {
-                height: 30px;
-                margin-right: 1rem;
-            }
-
-            nav ul {
-                gap: 1rem;
-                font-size: 0.9rem;
-            }
-
-            .container {
-                padding: 2rem 1rem;
-            }
-
-            .home-content, .content-box {
-                padding: 2rem 1.5rem;
-            }
-
-            .content-box h2 {
-                font-size: 2rem;
-            }
-
-            .content-box p {
-                font-size: 1rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="workshop.css">
 </head>
 <body>
-    <nav>
-        <ul>
-            <li><a href="about.html">About</a></li>
-            <li><a href="events.html">Events</a></li>
-            <li><a href="donate.html">Donate</a></li>
-        </ul>
-    </nav>
 
-    <div class="container">
-        <div class="home-content">
-            <img src="LogoTextHorizontal.png" alt="Church of the First Mark Logo" class="home-logo">
-            <p class="tagline">making things is sacred</p>
+<!-- STAGING BANNER: only shows on localhost, so it is harmless if this ever ships. -->
+<div class="staging-banner" hidden>
+    Local staging preview — not the live site.
+    <label><input type="checkbox" id="toggle-placeholders" checked> show placeholder labels</label>
+</div>
+
+<header class="site-header">
+    <a href="#top" class="brand" id="top">
+        <img src="LogoTextHorizontal.png" alt="Church of the First Mark">
+    </a>
+    <p class="tagline">making things is sacred</p>
+</header>
+
+<!-- ============================================================
+     THE WORKSHOP SCENE
+     Every object is a "slot". Drop a file named art/<slot>.png
+     (or .jpg / .webp) into the art folder and it replaces the
+     placeholder automatically. Positions are percentages of the
+     room: --x, --y = top-left corner, --w, --h = size.
+     ============================================================ -->
+<section class="scene-wrap" aria-label="The workshop">
+    <div class="scene" data-slot="scene-room" data-size="1920 × 1080"
+         data-note="The empty workshop: walls, floor, window light. Objects sit on top of it.">
+
+        <a class="hotspot" href="#about" style="--x:3%;--y:5%;--w:12%;--h:30%"
+           data-slot="obj-door" data-size="460 × 650" data-note="A door, slightly open.">
+            <span class="label">the door · who we are</span>
+        </a>
+
+        <a class="hotspot" href="#holidays" style="--x:20%;--y:6%;--w:13%;--h:24%"
+           data-slot="obj-calendar" data-size="500 × 520" data-note="A wall calendar, hand-marked.">
+            <span class="label">the calendar · holidays</span>
+        </a>
+
+        <a class="hotspot" href="#events" style="--x:38%;--y:5%;--w:19%;--h:27%"
+           data-slot="obj-noticeboard" data-size="720 × 580" data-note="A cork board with pinned notes.">
+            <span class="label">the notice board · events</span>
+        </a>
+
+        <a class="hotspot" href="#shelf" style="--x:62%;--y:4%;--w:18%;--h:30%"
+           data-slot="obj-bookshelf" data-size="700 × 650" data-note="A shelf of books, tapes, odd objects.">
+            <span class="label">the shelf · inspiration</span>
+        </a>
+
+        <a class="hotspot" href="#donate" style="--x:85%;--y:8%;--w:11%;--h:22%"
+           data-slot="obj-offering-jar" data-size="420 × 480" data-note="A jar on a small shelf.">
+            <span class="label">the jar · give</span>
+        </a>
+
+        <a class="hotspot" href="#forms" style="--x:3%;--y:42%;--w:21%;--h:52%"
+           data-slot="obj-forms-easel" data-size="800 × 1120" data-note="An easel with a work in progress.">
+            <span class="label">the easel · Forms</span>
+        </a>
+
+        <a class="hotspot" href="#narrative" style="--x:27%;--y:48%;--w:22%;--h:46%"
+           data-slot="obj-narrative-desk" data-size="840 × 1000" data-note="A writing desk, maybe an instrument leaning on it.">
+            <span class="label">the desk · Narrative</span>
+        </a>
+
+        <a class="hotspot" href="#hearth" style="--x:52%;--y:44%;--w:22%;--h:50%"
+           data-slot="obj-hearth" data-size="840 × 1080" data-note="A hearth, a loom, a pot, a basket of yarn.">
+            <span class="label">the hearth · Hearth</span>
+        </a>
+
+        <a class="hotspot" href="#mechanica" style="--x:77%;--y:40%;--w:20%;--h:54%"
+           data-slot="obj-mechanica-bench" data-size="760 × 1160" data-note="A bench with a 3D printer or laser cutter.">
+            <span class="label">the bench · Mechanica</span>
+        </a>
+    </div>
+
+    <div class="welcome">
+        <div class="welcome-portrait" data-slot="steward-group" data-size="400 × 400"
+             data-note="The Stewards, or a hand at work."></div>
+        <p class="draft">Come in. Pull up a stool. This is a workshop that happens to be a church —
+        or a church that happens to be a workshop. Look around; everything here was made by someone.</p>
+    </div>
+</section>
+
+<!-- Plain-text map of the scene, for phones and screen readers. -->
+<nav class="text-map" aria-label="Sections">
+    <a href="#about">Who we are</a>
+    <a href="#forms">Forms</a>
+    <a href="#narrative">Narrative</a>
+    <a href="#hearth">Hearth</a>
+    <a href="#mechanica">Mechanica</a>
+    <a href="#holidays">Holidays</a>
+    <a href="#events">Events</a>
+    <a href="#shelf">Inspiration</a>
+    <a href="#donate">Give</a>
+</nav>
+
+<main>
+
+<!-- ======================= WHO WE ARE ======================= -->
+<section id="about" class="panel">
+    <h2>Who we are</h2>
+    <p>Our church is about human creativity in all its forms. Making things is the most reliable
+    way we’ve found to tap into the universal parts of humanity. Creating things — especially in
+    community, sharing our skills and teaching other people, putting new things into the world —
+    those are sacred acts.</p>
+    <h3>Why “the First Mark”?</h3>
+    <p>Many thousands of years ago, a person used a stick, or a rock, or their finger, and made a
+    mark — the first time someone made a mark to express a thought. The first intentional act of
+    human creativity. Our church is named in honor of that day.</p>
+    <p><a href="about.html">Read more about the church, the Stewards, and the Domains →</a></p>
+</section>
+
+<!-- ======================= THE FOUR DOMAINS ======================= -->
+<section class="domains">
+    <h2 class="section-title">The four Domains</h2>
+    <p class="section-intro">Loose, overlapping buckets of creative interest — a way to find your people,
+    not a taxonomy. Is jewelry Forms or Hearth? Yes.</p>
+
+    <article id="forms" class="domain">
+        <div class="domain-art" data-slot="domain-forms" data-size="900 × 600"
+             data-note="Close-up: the easel, or a member’s painting/sculpture."></div>
+        <div class="domain-text">
+            <h3>Forms</h3>
+            <p>Art for art’s sake — making things that don’t need to serve any purpose other than to
+            be art. Painting, drawing, sculpture.</p>
+            <p class="steward">Steward: Jennifer Kesteloot</p>
+        </div>
+    </article>
+
+    <article id="narrative" class="domain">
+        <div class="domain-art" data-slot="domain-narrative" data-size="900 × 600"
+             data-note="Close-up: the desk, a manuscript, an instrument."></div>
+        <div class="domain-text">
+            <h3>Narrative</h3>
+            <p>Things that more directly tell a story. Writing, dance, music, performance of all kinds.</p>
+            <p class="steward">Steward: Eneasz Brodski</p>
+        </div>
+    </article>
+
+    <article id="hearth" class="domain">
+        <div class="domain-art" data-slot="domain-hearth" data-size="900 × 600"
+             data-note="Close-up: the loom, bread, soap, a garden."></div>
+        <div class="domain-text">
+            <h3>Hearth</h3>
+            <p>The traditionally domestic arts — gardening, cooking, weaving, making soap or candles
+            or clothing.</p>
+            <p class="steward">Steward: Hannah Aldern</p>
+        </div>
+    </article>
+
+    <article id="mechanica" class="domain">
+        <div class="domain-art" data-slot="domain-mechanica" data-size="900 × 600"
+             data-note="Close-up: a print mid-build, a laser-cut piece."></div>
+        <div class="domain-text">
+            <h3>Mechanica</h3>
+            <p>New and emerging forms of creativity — graphic design, 3D printing, laser cutting,
+            and forms that don’t exist yet.</p>
+        </div>
+    </article>
+</section>
+
+<!-- ======================= HOLIDAYS ======================= -->
+<section id="holidays" class="panel">
+    <h2>Holidays</h2>
+    <p class="draft">A church needs a calendar. These are our holy days — celebrate them alone, at
+    home, or with us.</p>
+
+    <div class="holiday-grid">
+        <!-- Copy this <article> block to add a holiday. -->
+        <article class="holiday">
+            <p class="when">First Saturday of March <span class="tag">proposed</span></p>
+            <h3>First Day of Making</h3>
+            <p class="draft">Anniversary of our first service. [What it means — one sentence.]</p>
+            <dl>
+                <dt>Alone</dt><dd class="draft">[a way to mark it by yourself]</dd>
+                <dt>At home</dt><dd class="draft">[with family or housemates]</dd>
+                <dt>Together</dt><dd class="draft">[with a group / at a Day of Making]</dd>
+            </dl>
+        </article>
+
+        <article class="holiday">
+            <p class="when draft">[date rule] · summer</p>
+            <h3 class="draft">[Holiday name]</h3>
+            <p class="draft">[What it means — one sentence.]</p>
+            <dl>
+                <dt>Alone</dt><dd class="draft">[…]</dd>
+                <dt>At home</dt><dd class="draft">[…]</dd>
+                <dt>Together</dt><dd class="draft">[…]</dd>
+            </dl>
+        </article>
+
+        <article class="holiday">
+            <p class="when draft">[date rule] · autumn</p>
+            <h3 class="draft">[Holiday name]</h3>
+            <p class="draft">[What it means — one sentence.]</p>
+            <dl>
+                <dt>Alone</dt><dd class="draft">[…]</dd>
+                <dt>At home</dt><dd class="draft">[…]</dd>
+                <dt>Together</dt><dd class="draft">[…]</dd>
+            </dl>
+        </article>
+
+        <article class="holiday">
+            <p class="when draft">[date rule] · winter</p>
+            <h3 class="draft">[Holiday name]</h3>
+            <p class="draft">[What it means — one sentence.]</p>
+            <dl>
+                <dt>Alone</dt><dd class="draft">[…]</dd>
+                <dt>At home</dt><dd class="draft">[…]</dd>
+                <dt>Together</dt><dd class="draft">[…]</dd>
+            </dl>
+        </article>
+    </div>
+</section>
+
+<!-- ======================= EVENTS ======================= -->
+<section id="events" class="panel noticeboard">
+    <h2>Notice board</h2>
+    <div class="notes">
+        <div class="note">
+            <h3>Next Day of Making</h3>
+            <p>Date to be announced. Join the
+            <a href="https://discord.gg/Ne7vUj45a7" target="_blank" rel="noopener noreferrer">church Discord</a>
+            to hear first.</p>
+        </div>
+        <div class="note">
+            <h3>Host an event</h3>
+            <p>Want to run a making session in your Domain? Write to
+            <a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a>.</p>
+        </div>
+        <div class="note">
+            <h3>Past Days of Making</h3>
+            <p>March 7, April 26, and September 6, 2026 (Lighthaven, Berkeley).</p>
+            <div class="note-photo" data-slot="past-events" data-size="800 × 600"
+                 data-note="A real photo from a past Day of Making."></div>
         </div>
     </div>
+</section>
+
+<!-- ======================= INSPIRATION SHELF ======================= -->
+<section id="shelf" class="panel">
+    <h2>The shelf</h2>
+    <p class="draft">Things that got us making again. [One sentence on why this shelf exists.]</p>
+    <ul class="shelf">
+        <!-- Copy one <li> per link. The "why" line should be in your own words. -->
+        <li>
+            <a class="draft" href="#">[Video or essay title]</a>
+            <span class="who draft">[creator]</span>
+            <p class="why draft">[Why it matters to us — one line.]</p>
+        </li>
+        <li>
+            <a class="draft" href="#">[Video or essay title]</a>
+            <span class="who draft">[creator]</span>
+            <p class="why draft">[Why it matters to us — one line.]</p>
+        </li>
+        <li>
+            <a class="draft" href="#">[Video or essay title]</a>
+            <span class="who draft">[creator]</span>
+            <p class="why draft">[Why it matters to us — one line.]</p>
+        </li>
+    </ul>
+</section>
+
+<!-- ======================= GIVE ======================= -->
+<section id="donate" class="panel">
+    <h2>The offering jar</h2>
+    <p>We’re a scrappy nonprofit church and every dollar counts. Donations pay for more and
+    better Days of Making.</p>
+    <p><a class="button" href="donate.html">Give</a></p>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <p>Church of the First Mark · <a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a></p>
+    <p class="credits draft">Workshop made by: [credit each piece to the member who made it]</p>
+</footer>
+
+<script src="slots.js"></script>
 </body>
 </html>
