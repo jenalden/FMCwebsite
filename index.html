@@ -97,10 +97,7 @@
 <!-- Plain-text map of the scene, for phones and screen readers. -->
 <nav class="text-map" aria-label="Sections">
     <a href="#about">Who we are</a>
-    <a href="#forms">Forms</a>
-    <a href="#narrative">Narrative</a>
-    <a href="#hearth">Hearth</a>
-    <a href="#mechanica">Mechanica</a>
+    <a href="#domains">Domains</a>
     <a href="#holidays">Holidays</a>
     <a href="#events">Events</a>
     <a href="#shelf">Inspiration</a>
@@ -123,53 +120,47 @@
     <p><a href="about.html">Read more about the church, the Stewards, and the Domains →</a></p>
 </section>
 
-<!-- ======================= THE FOUR DOMAINS ======================= -->
-<section class="domains">
-    <h2 class="section-title">The four Domains</h2>
-    <p class="section-intro">Loose, overlapping buckets of creative interest — a way to find your people,
-    not a taxonomy. Is jewelry Forms or Hearth? Yes.</p>
+<!-- ======================= DOMAINS ======================= -->
+<section id="domains" class="panel domains">
+    <h2>The Domains</h2>
 
-    <article id="forms" class="domain">
-        <div class="domain-art" data-slot="domain-forms" data-size="900 × 600"
-             data-note="Close-up: the easel, or a member’s painting/sculpture."></div>
-        <div class="domain-text">
+    <p>There are endless ways to express creativity, but we’ve noticed that people’s interests
+    tend to clump together. To help you find people who make the kinds of things you make, we
+    think about creativity in four Domains.</p>
+
+    <p>They are purposely loose and overlapping — not a strict taxonomy. Is photography a modern
+    craft that belongs to Mechanica, or a way to tell a personal Narrative? Yes. Is jewelry
+    adornment for its own sake, or a domestic art of the Hearth? Also yes. Most people find one
+    Domain that calls to them more than the others, but we hope you’ll explore all four.</p>
+
+    <div class="domains-art" data-slot="domains" data-size="1200 × 500"
+         data-note="One image for all four: the four stations together, or four hands at work."></div>
+
+    <div class="domain-grid">
+        <!-- Each Domain keeps its id so the scene objects can point straight at it. -->
+        <article id="forms" class="domain">
             <h3>Forms</h3>
             <p>Art for art’s sake — making things that don’t need to serve any purpose other than to
             be art. Painting, drawing, sculpture.</p>
             <p class="steward">Steward: Jennifer Kesteloot</p>
-        </div>
-    </article>
-
-    <article id="narrative" class="domain">
-        <div class="domain-art" data-slot="domain-narrative" data-size="900 × 600"
-             data-note="Close-up: the desk, a manuscript, an instrument."></div>
-        <div class="domain-text">
+        </article>
+        <article id="narrative" class="domain">
             <h3>Narrative</h3>
             <p>Things that more directly tell a story. Writing, dance, music, performance of all kinds.</p>
             <p class="steward">Steward: Eneasz Brodski</p>
-        </div>
-    </article>
-
-    <article id="hearth" class="domain">
-        <div class="domain-art" data-slot="domain-hearth" data-size="900 × 600"
-             data-note="Close-up: the loom, bread, soap, a garden."></div>
-        <div class="domain-text">
+        </article>
+        <article id="hearth" class="domain">
             <h3>Hearth</h3>
             <p>The traditionally domestic arts — gardening, cooking, weaving, making soap or candles
             or clothing.</p>
             <p class="steward">Steward: Hannah Aldern</p>
-        </div>
-    </article>
-
-    <article id="mechanica" class="domain">
-        <div class="domain-art" data-slot="domain-mechanica" data-size="900 × 600"
-             data-note="Close-up: a print mid-build, a laser-cut piece."></div>
-        <div class="domain-text">
+        </article>
+        <article id="mechanica" class="domain">
             <h3>Mechanica</h3>
             <p>New and emerging forms of creativity — graphic design, 3D printing, laser cutting,
             and forms that don’t exist yet.</p>
-        </div>
-    </article>
+        </article>
+    </div>
 </section>
 
 <!-- ======================= HOLIDAYS ======================= -->

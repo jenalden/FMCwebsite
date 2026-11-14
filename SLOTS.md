@@ -38,10 +38,7 @@ by hand, unless you want to.
 | Slot | Size | What it is | Made by |
 |---|---|---|---|
 | `steward-group` | 400 × 400 | Square portrait beside the welcome note | |
-| `domain-forms` | 900 × 600 | Close-up for the Forms section | |
-| `domain-narrative` | 900 × 600 | Close-up for the Narrative section | |
-| `domain-hearth` | 900 × 600 | Close-up for the Hearth section | |
-| `domain-mechanica` | 900 × 600 | Close-up for the Mechanica section | |
+| `domains` | 1200 × 500 | One image for the whole Domains section — the four stations together, or four hands at work | |
 | `past-events` | 800 × 600 | A real photo from a past Day of Making | |
 
 ## Draft text

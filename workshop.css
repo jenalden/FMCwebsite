@@ -142,7 +142,7 @@ h1, h2, h3, .section-title { font-family: 'Lindum', Georgia, serif; font-weight:
 /* ---------- sections ---------- */
 main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
 
-.panel, .domains { margin: 72px 0; scroll-margin-top: 48px; }
+.panel { margin: 72px 0; scroll-margin-top: 48px; }
 .panel h2, .section-title { font-size: 2.5rem; margin: 0 0 4px; text-align: center; }
 
 /* gilt ornament under every section heading */
@@ -164,27 +164,29 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     border: 2px solid var(--gold);
 }
 
-/* ---------- domains: one jewel each ---------- */
+/* ---------- domains: one section, one jewel each ---------- */
+.domains-art {
+    aspect-ratio: 12 / 5; margin: 28px 7px;
+    background-size: cover; background-position: center;
+    background-color: var(--velvet);
+    border: 3px double var(--gold);
+    box-shadow: 0 0 0 6px var(--velvet), 0 0 0 7px var(--gold), 0 12px 24px rgba(0,0,0,0.25);
+}
+.domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px; margin-top: 36px; }
 .domain {
     --jewel: var(--plum);
-    display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
-    margin: 40px 0; scroll-margin-top: 48px;
+    background: var(--vellum);
+    border-left: 8px solid var(--jewel);
+    box-shadow: inset 2px 0 0 var(--gold), 0 4px 12px rgba(42,26,44,0.12);
+    padding: 16px 20px 6px;
+    scroll-margin-top: 48px;
 }
 #forms { --jewel: var(--garnet); }
 #narrative { --jewel: var(--sapphire); }
 #hearth { --jewel: var(--amber); }
 #mechanica { --jewel: var(--emerald); }
-
-.domain:nth-of-type(even) .domain-art { order: 2; }
-.domain-art {
-    aspect-ratio: 3 / 2; background-size: cover; background-position: center;
-    background-color: var(--jewel);
-    border: 3px double var(--gold);
-    box-shadow: 0 0 0 6px var(--jewel), 0 0 0 7px var(--gold), 0 12px 24px rgba(0,0,0,0.25);
-    margin: 7px;
-}
-.domain h3 { font-size: 2rem; margin: 0 0 6px; color: var(--jewel); }
-.domain-text { border-left: 4px solid var(--jewel); padding-left: 20px; }
+.domain h3 { font-size: 1.7rem; margin: 0 0 4px; color: var(--jewel); }
+.domain p { margin: 0 0 10px; }
 .steward { color: var(--ink-soft); font-size: 1.05rem; }
 
 /* ---------- holidays: arched cards ---------- */
@@ -281,6 +283,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     color: var(--gold-light); pointer-events: none;
 }
 .show-placeholders .slot.filled { outline: 2px solid #6aa36a; outline-offset: -2px; }
+.show-placeholders .domains-art.slot:not(.filled) > .slot-tag { color: var(--gold-light); }
 .show-placeholders .note-photo.slot:not(.filled) > .slot-tag { color: var(--ink-soft); }
 .show-placeholders .scene.slot:not(.filled) > .slot-tag { inset: auto 0 -14px auto; transform: translateY(100%); text-align: right; max-width: 60%; }
 
@@ -299,8 +302,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     .label { white-space: normal; text-align: center; margin-bottom: 8px; font-size: 0.9rem; }
     .welcome { margin: 28px 0 0; flex-direction: column; text-align: center; }
     .welcome-portrait { flex: none; width: 112px; height: 112px; }
-    .domain { grid-template-columns: 1fr; }
-    .domain:nth-of-type(even) .domain-art { order: 0; }
+    .domains-art { aspect-ratio: 3 / 2; }
     .panel h2, .section-title { font-size: 2rem; }
     .noticeboard .notes { padding: 18px; border-width: 7px; }
 }
