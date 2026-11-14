@@ -4,7 +4,7 @@
     {
       "name": "staging",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8080"],
+      "runtimeArgs": [".claude/serve.py"],
       "port": 8080
     }
   ]
