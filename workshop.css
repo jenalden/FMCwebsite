@@ -201,10 +201,11 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     border-top: 10px solid var(--jewel);
     text-align: center;
 }
-.holiday:nth-child(1) { --jewel: var(--emerald); }
-.holiday:nth-child(2) { --jewel: var(--amber); }
-.holiday:nth-child(3) { --jewel: var(--garnet); }
-.holiday:nth-child(4) { --jewel: var(--sapphire); }
+.holiday.winter { --jewel: var(--sapphire); }
+.holiday.spring { --jewel: var(--emerald); }
+.holiday.summer { --jewel: var(--amber); }
+.holiday.autumn { --jewel: var(--garnet); }
+.holiday h3 .tag { font-size: 0.7rem; vertical-align: middle; color: var(--ink-soft); }
 .holiday h3 { margin: 4px 0 8px; font-size: 1.5rem; color: var(--jewel); }
 .when { margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
 .tag { background: var(--parchment-deep); padding: 0 6px; font-size: 0.85rem; }
