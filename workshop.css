@@ -11,7 +11,8 @@
 :root {
     --velvet: #2a1a2c;        /* aubergine — the room, header, footer */
     --velvet-deep: #1d1220;
-    --plum: #5a2d4d;
+    --plum: #5a2d4d;          /* KEEPER: Jen loves this plum (with --plum-deep as a gradient) */
+    --plum-deep: #3f1f38;
     --garnet: #7d2f36;        /* Forms */
     --sapphire: #2f4a6e;      /* Narrative */
     --amber: #a8742a;         /* Hearth */
@@ -112,21 +113,6 @@ h1, h2, h3, .section-title { font-family: 'Lindum', Georgia, serif; font-weight:
     box-shadow: 0 0 0 3px var(--velvet), 0 0 0 4px rgba(201,162,74,0.5), 0 4px 10px rgba(0,0,0,0.5);
     padding: 2px 12px; margin-bottom: -12px;
     font-size: 1rem; font-weight: 600; white-space: nowrap;
-}
-
-.welcome {
-    max-width: 900px; margin: 40px auto 0; padding: 22px 26px;
-    display: flex; gap: 22px; align-items: center;
-    background: linear-gradient(160deg, var(--plum), #3f1f38);
-    color: var(--parchment);
-    border: 3px double var(--gold);
-    font-size: 1.25rem; font-style: italic;
-}
-.welcome p { margin: 0; }
-.welcome-portrait {
-    flex: 0 0 104px; height: 104px; border-radius: 50%;
-    border: 2px solid var(--gold); box-shadow: 0 0 0 4px var(--plum), 0 0 0 5px var(--gold);
-    background-size: cover; background-position: center; overflow: hidden;
 }
 
 /* ---------- text map ---------- */
@@ -300,7 +286,6 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     background: rgba(180, 83, 42, 0.12);
     border-bottom: 1px dashed var(--draft);
 }
-.show-placeholders .welcome .draft { background: rgba(255,255,255,0.08); border-bottom-color: var(--gold-light); }
 
 /* ---------- phones: scene becomes a grid of objects ---------- */
 @media (max-width: 768px) {
@@ -309,8 +294,6 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
     .show-placeholders .scene.slot:not(.filled) > .slot-tag { position: static; transform: none; grid-column: 1 / -1; max-width: none; text-align: left; }
     .hotspot { position: relative; left: auto; top: auto; width: auto; height: auto; aspect-ratio: 1; }
     .label { white-space: normal; text-align: center; margin-bottom: 8px; font-size: 0.9rem; }
-    .welcome { margin: 28px 0 0; flex-direction: column; text-align: center; }
-    .welcome-portrait { flex: none; width: 112px; height: 112px; }
     .domains-art { aspect-ratio: 3 / 2; }
     .panel h2, .section-title { font-size: 2rem; }
     .noticeboard .notes { padding: 18px; border-width: 7px; }

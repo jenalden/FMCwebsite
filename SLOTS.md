@@ -37,14 +37,13 @@ by hand, unless you want to.
 
 | Slot | Size | What it is | Made by |
 |---|---|---|---|
-| `steward-group` | 400 × 400 | Square portrait beside the welcome note | |
 | `domains` | 1200 × 500 | One image for the whole Domains section — the four stations together, or four hands at work | |
 | `past-events` | 800 × 600 | A real photo from a past Day of Making | |
 
 ## Draft text
 
 Text highlighted in orange on the preview is a placeholder, or a first draft for you to
-rewrite: the welcome note, the holidays, and the inspiration shelf. Everything else is
+rewrite: the calendar, and the inspiration shelf. Everything else is
 copied from the current About page.
 
 ## Before this goes live
