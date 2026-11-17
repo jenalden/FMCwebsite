@@ -174,6 +174,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
 .domain h3 { font-size: 1.7rem; margin: 0 0 4px; color: var(--jewel); }
 .domain p { margin: 0 0 10px; }
 .steward { color: var(--ink-soft); font-size: 1.05rem; }
+.domains-coda { margin-top: 32px; }
 
 /* ---------- holidays: arched cards ---------- */
 .holiday-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; margin-top: 24px; }
