@@ -199,7 +199,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
 .festival { background: linear-gradient(180deg, color-mix(in srgb, var(--jewel) 10%, var(--vellum)), var(--vellum) 60%); }
 .festival .steward { margin: 0 0 8px; }
 .calendar-sub { text-align: center; font-size: 1.8rem; margin: 44px 0 0; }
-.calendar-intro { text-align: center; font-style: italic; color: var(--ink-soft); margin: 4px 0 0; }
+.calendar-intro { text-align: center; font-style: italic; color: var(--ink-soft); margin: 12px 0 0; }
 .holiday h3 .tag { font-size: 0.7rem; vertical-align: middle; color: var(--ink-soft); }
 .holiday h3 { margin: 4px 0 8px; font-size: 1.5rem; color: var(--jewel); }
 .when { margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
