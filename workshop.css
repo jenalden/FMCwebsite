@@ -207,6 +207,9 @@ main { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; }
 .holiday dl { margin: 12px 0 0; font-size: 1.05rem; text-align: left; }
 .holiday dt { font-family: 'Cormorant SC', serif; font-weight: 600; color: var(--jewel); letter-spacing: 0.06em; }
 .holiday dd { margin: 0 0 6px; }
+.holiday .lede { font-style: italic; margin: 0 0 10px; }
+.holiday .body { text-align: left; font-size: 1.05rem; }
+.holiday .body p { margin: 0 0 10px; }
 
 /* ---------- notice board: green baize ---------- */
 .noticeboard .notes {
