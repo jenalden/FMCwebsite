@@ -94,7 +94,7 @@ var Hand = (function () {
             return (width / 2 * (1 + .15 * wobble(l / 55, s + 3) + .07 * wobble(l / 13, s + 8))) * Math.sqrt(q * (2 - q));
         };
         return {
-            layers: [{ fill: INK }, { fill: BROWNS[0] }, { fill: BROWNS[1] }, { fill: 'url(#paint-green)' }, { fill: '#46591a', opacity: .75 }, { fill: '#efe08a' }],
+            layers: [{ fill: INK }, { fill: 'url(#vine-dab-0)' }, { fill: 'url(#vine-dab-1)' }, { fill: 'url(#paint-green)' }, { fill: '#46591a', opacity: .75 }, { fill: '#efe08a' }],
             reach: 60,                             // marks may run this far past the length they start in
             draw: function (from, to, tip) {
                 var end = Math.min(to, tip), inner = function (l, s) { return Math.max(0, half(l, s, tip) - rim * (1 + .22 * wobble(l / 19, s + 21))); };
@@ -323,6 +323,14 @@ var Hand = (function () {
     /* Paints shared by everything above. */
     function palette() {
         var svg = make('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' }, document.body), defs = make('defs', {}, svg);
+        // All stem pieces use page coordinates. Paired stops keep the change
+        // of ink exactly at the two edges of the purple vellum.
+        ['#59372b', '#513225'].forEach(function (muted, i) {
+            var g = make('linearGradient', { id: 'vine-dab-' + i, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0 }, defs);
+            [BROWNS[i], muted, muted, BROWNS[i]].forEach(function (color, j) {
+                make('stop', { offset: j < 2 ? 0 : 1, 'stop-color': color }, g);
+            });
+        });
         [['paint-green', 'paint-green', 96], ['paint-paper', 'paper-old', 640], ['paint-leather', 'leather-old', 300]].forEach(function (p) {
             make('image', { href: 'art/' + p[1] + '.webp', width: p[2], height: p[2] }, make('pattern', { id: p[0], width: p[2], height: p[2], patternUnits: 'userSpaceOnUse' }, defs));
         });

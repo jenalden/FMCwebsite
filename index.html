@@ -19,13 +19,24 @@
     <meta name="twitter:description" content="Church of the First Mark — making things is sacred.">
     <meta name="theme-color" content="#2a1a2c">
     <link rel="icon" type="image/png" href="logo.png">
+    <link rel="preload" href="Lindum-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="art/character-hand-painting-star.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="art/paper.webp" as="image">
+    <link rel="stylesheet" href="manuscript.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
-    <link rel="stylesheet" href="manuscript.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=optional" media="print" onload="this.media='all'">
 </head>
 <body>
 <a class="skip" href="#about">Skip to the text</a>
+
+<div class="bookmark" inert>
+    <button type="button" popovertarget="quick-contents" aria-label="Table of contents" title="Table of contents"></button>
+    <nav id="quick-contents" popover aria-label="Quick navigation">
+        <h2>Contents</h2>
+        <a href="#top">↑ Back to the beginning</a>
+    </nav>
+</div>
 
 <!-- The whole site is one long manuscript page. manuscript.js draws the vine behind it.
      data-vine="left|right"  the vine runs down that side of this block
@@ -34,8 +45,11 @@
 <div class="page" id="top">
 
 <!-- ======================= OPENING ======================= -->
-<header class="opening" data-vine="right">
-    <img src="art/character-hand-painting-star.webp" width="309" height="355" alt="" class="first-hand" id="first-mark">
+<header class="opening" data-vine="right" data-side="right">
+    <div class="first-hand" id="first-mark" aria-hidden="true">
+        <img src="art/character-hand-painting-star.webp" width="309" height="355" alt="" fetchpriority="high"
+             onload="this.classList.add('painted')" onerror="this.hidden=true">
+    </div>
     <h1><span class="small">Church of the</span> First Mark</h1>
     <p class="tagline">making things is sacred</p>
     <nav class="contents" aria-label="Sections">
@@ -202,21 +216,13 @@
 </div></div>
 
 <!-- ======================= CALENDAR: gold on purple vellum ======================= -->
-<section id="holidays" class="night">
-    <h2>Calendar</h2>
-    <p class="intro">Below are our festivals and holidays. Celebrate them alone or with others.</p>
+<section id="holidays" class="night" data-vine="right">
+    <h2>Calendar <span>2027</span></h2>
+    <p class="intro">Celebrate alone or with others. Dates are tentative.</p>
 
-    <!-- The months are built by manuscript.js from the articles below. -->
-    <div class="almanac" data-vine="cross" hidden>
-        <div class="month-nav">
-            <button type="button" class="turn prev" aria-label="Previous month">‹</button>
-            <div class="months" tabindex="0" role="group" aria-label="Months of 2027"></div>
-            <button type="button" class="turn next" aria-label="Next month">›</button>
-        </div>
-        <div class="month-dots" aria-label="Jump to a month"></div>
-    </div>
-
-    <div class="holy-days" data-vine="right">
+    <div class="almanac">
+    <div class="year-list" role="group" aria-label="Choose a celebration" hidden></div>
+    <div class="holy-days">
         <!-- One <article> per day, in date order. Text comes from the "Church Holidays" Google Doc.
              data-date: full date (2027-01-10), or just the month (2027-04) when the day isn't set. -->
         <article data-date="2027-01-10" data-name="Day of Audacious Ideas" data-art="holiday-castle-in-clouds" class="holiday winter">
@@ -254,7 +260,7 @@
         <article data-date="2027-03-21" data-name="Festival of Mechanica" data-art="shield-mechanica" class="holiday festival mechanica">
             <p class="when">Sunday, March 21, 2027 <span class="tag">proposed</span></p>
             <h3>Festival of Mechanica</h3>
-            <div class="body draft">
+            <div class="body">
                 <p>Spring is the time for new things. This is a day for modernizing, for appreciating
                 all the ways that technology can help us in our creative goals. Could you use a 3D
                 printed form or tool to simplify a creative task? Laser cut a jig or a stencil, or
@@ -342,7 +348,7 @@
             </div>
             <img src="art/holiday-offcuts-for-new-hands.webp" width="269" height="207" alt="" class="holiday-pic" loading="lazy">
         </article>
-        <p class="quiet-month" hidden>No holy day this month. Make something anyway.</p>
+    </div>
     </div>
 </section>
 
@@ -353,10 +359,11 @@
     <div class="notes">
         <div class="note door-note">
             <img src="art/large-door.webp" width="447" height="700" alt="" data-move="drift" data-k="10" loading="lazy">
-            <h3>Next Day of Making</h3>
-            <p>Date to be announced. Join the
-            <a href="https://discord.gg/Ne7vUj45a7" target="_blank" rel="noopener noreferrer">church Discord</a>
-            to hear first.</p>
+            <div>
+                <h3>Next Day of Making</h3>
+                <p>Bring a project or try a new craft with us. We’ll announce the date on Discord.</p>
+                <a class="button" href="https://discord.gg/Ne7vUj45a7" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+            </div>
         </div>
         <div class="note">
             <img class="lamp" src="art/misc-lantern.webp" width="135" height="208" alt="" data-move="swing" loading="lazy">
@@ -377,15 +384,17 @@
 <section id="shelf" class="inspiration" data-vine="right">
     <img src="art/large-quill-and-ink.webp" width="620" height="609" alt="" class="quill" data-move="sway" data-k="5" loading="lazy">
     <h2>Inspiration</h2>
-    <p class="draft">Things that got us making again. [One sentence on why this list exists.]</p>
+    <p>From our commonplace book, three things to try the next time you sit down to make something.</p>
     <ul>
-        <!-- Copy one <li> per link. The "why" line should be in your own words. -->
-        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
-            <p class="draft">[Why it matters to us — one line.]</p></li>
-        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
-            <p class="draft">[Why it matters to us — one line.]</p></li>
-        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
-            <p class="draft">[Why it matters to us — one line.]</p></li>
+        <li><a href="https://www.gutenberg.org/ebooks/14264">The Practice and Science of Drawing</a>
+            <span>Harold Speed</span>
+            <p>Pick up a spoon. Draw just the shape of the light reflected in it.</p></li>
+        <li><a href="https://www.gutenberg.org/ebooks/1597">Andersen’s Fairy Tales</a>
+            <span>Hans Christian Andersen</span>
+            <p>Tell “The Emperor’s New Clothes” from the point of view of a needle.</p></li>
+        <li><a href="https://www.gutenberg.org/ebooks/26672">Bookbinding, and the Care of Books</a>
+            <span>Douglas Cockerell</span>
+            <p>Look at the stitching in an old book. Try sewing a little notebook from scrap paper.</p></li>
     </ul>
 </section>
 
@@ -394,14 +403,14 @@
     <div class="mark-card">
         <img src="art/character-snail-painter.webp" width="362" height="251" alt="" class="snail" data-move="crawl" loading="lazy">
         <h2>Make a mark</h2>
-        <p>Someone had to go first. Your turn: draw on the vellum with a finger or a mouse.</p>
+        <p>Your turn. Pick an ink and draw with your finger or mouse.</p>
         <canvas id="vellum" aria-label="A blank piece of vellum you can draw on"></canvas>
         <div class="pots" role="group" aria-label="Ink colors">
             <button type="button" class="pot" data-ink="#e0a21c" aria-label="Gold" aria-pressed="true"></button>
             <button type="button" class="pot" data-ink="#c8372b" aria-label="Red" aria-pressed="false"></button>
             <button type="button" class="pot" data-ink="#34509e" aria-label="Blue" aria-pressed="false"></button>
             <button type="button" class="pot" data-ink="#5f7d2c" aria-label="Green" aria-pressed="false"></button>
-            <button type="button" class="wipe">Fresh vellum</button>
+            <button type="button" class="wipe">Clear</button>
         </div>
         <p class="fine">Nothing is saved or sent. It’s just for you.</p>
     </div>
@@ -420,7 +429,12 @@
 
 <footer>
     <img src="LogoTextHorizontal.png" width="1966" height="221" alt="Church of the First Mark" loading="lazy">
-    <p><a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a></p>
+    <nav aria-label="Footer">
+        <a href="https://discord.gg/Ne7vUj45a7">Discord</a>
+        <a href="mailto:stewards@firstmarkchurch.org">Contact</a>
+        <a href="#donate">Give</a>
+        <a href="#top">Back to the beginning ↑</a>
+    </nav>
 </footer>
 
 <script src="handmade.js"></script>

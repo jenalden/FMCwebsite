@@ -7,88 +7,103 @@
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
 
+    // Keep the ribbon in sync with the opening table of contents.
+    (function bookmark() {
+        var ribbon = document.querySelector('.bookmark');
+        var menu = document.getElementById('quick-contents');
+        if (!menu.showPopover) return;
+
+        var links = Array.from(document.querySelectorAll('.contents a'), function (source) {
+            var link = source.cloneNode(true);
+            menu.insertBefore(link, menu.lastElementChild);
+            return link;
+        });
+        menu.addEventListener('beforetoggle', function (event) {
+            if (event.newState !== 'open') return;
+            var current = links.filter(function (link) {
+                return document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight * .35;
+            }).pop();
+            links.forEach(function (link) {
+                if (link === current) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            });
+        });
+        menu.addEventListener('click', function (event) {
+            if (event.target.closest('a')) menu.hidePopover();
+        });
+        document.addEventListener('focusin', function (event) {
+            if (!ribbon.contains(event.target) && menu.matches(':popover-open')) menu.hidePopover();
+        });
+        new IntersectionObserver(function (entries) {
+            var opening = entries[entries.length - 1];
+            ribbon.inert = opening.boundingClientRect.bottom > 0;
+            if (ribbon.inert) menu.hidePopover();
+        }).observe(document.querySelector('.opening'));
+    })();
+
     /* ==================== CALENDAR ==================== */
     (function calendar() {
-        var YEAR = 2027;
-        var NAMES = 'January February March April May June July August September October November December'.split(' ');
-        var box = document.querySelector('.almanac'), strip = box.querySelector('.months');
-        var dots = box.querySelector('.month-dots'), list = document.querySelector('.holy-days');
-        var quiet = list.querySelector('.quiet-month');
-        var prev = box.querySelector('.prev'), next = box.querySelector('.next');
-        var days = Array.from(list.querySelectorAll('.holiday')).map(function (el) {
-            var p = el.dataset.date.split('-').map(Number);
-            return { el: el, year: p[0], month: p[1] - 1, day: p[2] || 0, name: el.dataset.name };
-        });
-        var now = new Date(), current = -1;
-
-        NAMES.forEach(function (name, m) {
-            var mine = days.filter(function (d) { return d.year === YEAR && d.month === m; });
-            var first = new Date(YEAR, m, 1).getDay(), count = new Date(YEAR, m + 1, 0).getDate();
-            var html = '<div class="month-sheet"><h3>' + name + ' <small>' + YEAR + '</small></h3><table><thead><tr>' +
-                ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(function (d) {
-                    return '<th scope="col" aria-label="' + d + '">' + d[0] + '</th>';
-                }).join('') + '</tr></thead><tbody><tr>';
-            for (var i = 0; i < first; i++) html += '<td></td>';
-            for (var d = 1; d <= count; d++) {
-                if (d > 1 && (first + d - 1) % 7 === 0) html += '</tr><tr>';
-                var holy = mine.some(function (h) { return h.day === d; });
-                var today = now.getFullYear() === YEAR && now.getMonth() === m && now.getDate() === d;
-                html += '<td class="' + (holy ? 'holy ' : '') + (today ? 'today' : '') + '"><span>' + d + '</span></td>';
-            }
-            for (i = first + count; i % 7; i++) html += '<td></td>';
-            html += '</tr></tbody></table><p class="month-note">' + mine.map(function (h) {
-                return h.name + (h.day ? '' : ', day to be announced');
-            }).join('; ') + '</p></div>';
-            var el = document.createElement('div');
-            el.className = 'month';
-            el.innerHTML = html;
-            strip.appendChild(el);
-
-            var b = document.createElement('button');
-            b.type = 'button'; b.textContent = name[0]; b.setAttribute('aria-label', name);
-            if (mine.length) b.className = 'has';
-            b.addEventListener('click', function () { go(m); });
-            dots.appendChild(b);
-        });
-
-        function show(m) {
-            if (m === current) return;
-            current = m;
-            var any = false;
-            days.forEach(function (d) {
-                var on = d.year === YEAR && d.month === m;
-                d.el.classList.toggle('now', on);
-                any = any || on;
+        var list = document.querySelector('.year-list');
+        var days = Array.from(document.querySelectorAll('.holiday'));
+        var compact = matchMedia('(max-width: 899px)');
+        var now = new Date();
+        now.setHours(0, 0, 0, 0);
+        var active;
+        var buttons = days.map(function (day) {
+            var parts = day.dataset.date.split('-').map(Number);
+            var month = new Date(parts[0], parts[1] - 1, 1);
+            var button = document.createElement('button');
+            var date = document.createElement('span');
+            date.textContent = month.toLocaleString('en-US', {month: 'short'}) + (parts[2] ? ' ' + parts[2] : '');
+            button.type = 'button';
+            button.id = 'day-' + day.dataset.date;
+            day.id = button.id + '-details';
+            button.setAttribute('aria-controls', day.id);
+            button.append(date, document.createTextNode(day.dataset.name));
+            button.addEventListener('click', function () {
+                var close = compact.matches && active === day;
+                select(close ? null : day);
+                history.replaceState(null, '', close ? '#holidays' : '#' + button.id);
+                if (compact.matches) button.scrollIntoView({block: close ? 'nearest' : 'start', behavior: 'instant'});
             });
-            quiet.hidden = any;
-            Array.from(dots.children).forEach(function (b, i) {
-                if (i === m) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-            });
-            prev.disabled = m === 0; next.disabled = m === 11;
-        }
-        function go(m) {
-            m = clamp(m, 0, 11);
-            show(m);                              // change the words right away, so quick taps all count
-            strip.scrollTo({ left: m * strip.clientWidth, behavior: still ? 'auto' : 'smooth' });
-        }
-        prev.addEventListener('click', function () { go(current - 1); });
-        next.addEventListener('click', function () { go(current + 1); });
-        strip.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
-            if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+            return button;
         });
-        var settle;
-        strip.addEventListener('scroll', function () {
-            clearTimeout(settle);
-            settle = setTimeout(function () { show(Math.round(strip.scrollLeft / strip.clientWidth)); }, 90);
-        }, { passive: true });
-        addEventListener('resize', function () { strip.scrollLeft = current * strip.clientWidth; });
 
-        box.hidden = false;
-        list.classList.add('live');
-        var start = now.getFullYear() === YEAR ? now.getMonth() : 0;
-        show(start);
-        strip.scrollLeft = start * strip.clientWidth;
+        function select(day) {
+            if (active && active !== day) active.dispatchEvent(new Event('holidayclose'));
+            active = day;
+            days.forEach(function (entry, i) {
+                entry.hidden = entry !== day;
+                buttons[i].setAttribute('aria-expanded', entry === day);
+            });
+        }
+        function layout() {
+            list.hidden = compact.matches;
+            buttons.forEach(function (button, i) {
+                if (compact.matches) days[i].before(button);
+                else list.append(button);
+            });
+            if (!active && !compact.matches) select(upcoming);
+        }
+        function linkedDay() {
+            var index = buttons.findIndex(function (b) { return '#' + b.id === location.hash; });
+            if (index < 0) return;
+            select(days[index]);
+            (compact.matches ? buttons[index] : list).scrollIntoView({behavior: 'instant'});
+        }
+
+        // A month without a confirmed day stays upcoming until the month ends.
+        var upcoming = days.find(function (day) {
+            var p = day.dataset.date.split('-').map(Number);
+            var end = p[2] ? new Date(p[0], p[1] - 1, p[2]) : new Date(p[0], p[1], 0);
+            return end >= now;
+        }) || days[0];
+        buttons[days.indexOf(upcoming)].classList.add('upcoming');
+        select(compact.matches ? null : upcoming);
+        layout();
+        linkedDay();
+        compact.addEventListener('change', layout);
+        addEventListener('hashchange', linkedDay);
     })();
 
     /* ==================== THE VINE ==================== */
@@ -130,6 +145,11 @@
 
     function growVine() {
         var P = page.getBoundingClientRect(), W = P.width, HGT = page.offsetHeight;
+        var calendar = document.getElementById('holidays').getBoundingClientRect();
+        document.querySelectorAll('[id^="vine-dab-"]').forEach(function (paint) {
+            paint.setAttribute('y1', calendar.top - P.top + 10);
+            paint.setAttribute('y2', calendar.bottom - P.top - 10);
+        });
         var gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter'));
         var wide = gutter > 80, xL = gutter * .46, xR = W - gutter * .46, amp = wide ? 26 : 8;
         svg.textContent = '';
@@ -140,7 +160,8 @@
             var r = el.getBoundingClientRect();
             return { x: r.left - P.left + r.width * fx, y: r.top - P.top + r.height * fy };
         };
-        var start = at(document.getElementById('first-mark'), .79, .2);
+        var hand = document.getElementById('first-mark');
+        var start = at(hand, .79, .2);
         var end = at(document.getElementById('last-vase'), .534, .52);
         var drop = wide ? 100 : 64;                // the last stretch falls straight into the vase
         // Loops for each crossing in turn: how far along (0-1), and how big. An empty one just meanders.
@@ -153,6 +174,15 @@
             var n = Math.max(1, Math.round((y1 - y0) / (wide ? 190 : 150)));
             for (var i = 0; i <= n; i++) { pts.push({ x: (s === 'left' ? xL : xR) + amp * flip, y: y0 + (y1 - y0) * i / n, side: s }); flip = -flip; }
         };
+        // Extra vertical space borrowed from the margins before and after a
+        // crossing. Keep the bends by the window labels and the quill tight.
+        var sweeps = {
+            forms: wide ? [56, 0] : [W < 360 ? 0 : 18, 0],
+            narrative: wide ? [88, 42] : [34, 16],
+            hearth: wide ? [0, 60] : [0, 12],
+            holidays: wide ? [0, 130] : [0, 36],
+            events: wide ? [128, 0] : [58, 0]
+        };
         stops.forEach(function (el, i) {
             var r = el.getBoundingClientRect(), y0 = r.top - P.top, y1 = y0 + r.height;
             if (i === 0) y0 = Math.max(y0, start.y + (wide ? 190 : 120));
@@ -161,7 +191,12 @@
                 if (r.height > 500) {             // a tall opaque block: hug the side, dive behind, come out opposite
                     var mid = (y0 + y1) / 2, dip = wide ? 260 : 170;
                     run(el._from, y0 + pad, mid - dip); run(el._to, mid + dip, y1 - pad);
-                } else { pts.push({ x: el._from === 'left' ? xL : xR, y: y0 + pad, cross: LOOPS[crossings % LOOPS.length], zone: ++crossings }); pts.push({ x: el._to === 'left' ? xL : xR, y: y1 - pad }); }
+                } else {
+                    var sweep = sweeps[el.previousElementSibling.id] || [0, 0];
+                    pts.push({ x: el._from === 'left' ? xL : xR, y: y0, cross: LOOPS[crossings % LOOPS.length],
+                        zone: ++crossings, lead: sweep[0], tail: sweep[1] });
+                    pts.push({ x: el._to === 'left' ? xL : xR, y: y1 });
+                }
             } else {
                 if (i === stops.length - 1) y1 = end.y - drop - (wide ? 190 : 110);
                 if (y1 - y0 > 90) run(el._to, y0 + 40, y1 - 40);
@@ -170,15 +205,58 @@
         pts.push({ x: end.x, y: end.y - drop }, end);
         vaseY = end.y;
 
-        // 2. Sample a smooth curve through them (vertical handles make the crossings lazy S-bends).
+        // Carry the side run into each bend without a last-second kink.
+        pts.forEach(function (p, i) {
+            if (!p.cross) return;
+            var before = pts[i - 1], exit = pts[i + 1], after = pts[i + 2];
+            before.x = p.x = (before.x + p.x) / 2;
+            after.x = exit.x = (after.x + exit.x) / 2;
+            p.lead = Math.min(p.lead, Math.max(0, before.y - pts[i - 2].y - 75));
+            p.tail = Math.min(p.tail, Math.max(0, pts[i + 3].y - after.y - 75));
+            before.y -= p.lead;
+            p.y -= p.lead;
+            exit.y += p.tail;
+            after.y += p.tail;
+        });
+
+        // 2. Sample the path. A single wide, shallow cubic pinches at its ends.
+        // Give the two turns their own radii and let the middle drift downhill.
+        function crossing(a, b) {
+            var span = Math.abs(b.x - a.x), dir = Math.sign(b.x - a.x);
+            var rise = b.y - a.y, radius = Math.min((rise - a.lead - a.tail) * .37, span * .15);
+            var firstY = radius * (a.zone % 2 ? .88 : 1.08) + a.lead;
+            var lastY = radius * (a.zone % 3 ? 1.04 : .84) + a.tail;
+            var first = Math.min(span * .33, firstY + a.lead * .55);
+            var last = Math.min(span * .33, lastY + a.tail * .55);
+            var middle = span - first - last, quarter = Math.PI / 2;
+            var length = (first + last) * quarter + middle, count = Math.ceil(length / 4);
+            var path = [];
+            for (var j = 0; j <= count; j++) {
+                var d = length * j / count, x, y;
+                if (d < first * quarter) {
+                    x = first * (1 - Math.cos(d / first));
+                    y = firstY * Math.sin(d / first);
+                } else if (length - d < last * quarter) {
+                    var angle = (length - d) / last;
+                    x = span - last * (1 - Math.cos(angle));
+                    y = rise - lastY * Math.sin(angle);
+                } else {
+                    var t = (d - first * quarter) / middle;
+                    x = first + t * middle;
+                    y = firstY + (rise - firstY - lastY) * t * t * (3 - 2 * t);
+                }
+                path.push({ x: a.x + dir * x, y: a.y + y });
+            }
+            return path;
+        }
         line = [];
         for (var i = 0; i < pts.length - 1; i++) {
             var a = pts[i], b = pts[i + 1], dy = b.y - a.y, h = dy * .5;
             var a2 = { x: a.x, y: a.y + h }, b2 = { x: b.x, y: b.y - h };
             if (i === 0) a2 = { x: a.x + (b.x - a.x) * 1.1, y: a.y + 4 };
             var steps = Math.max(6, Math.round(Math.hypot(b.x - a.x, dy) / 9));
-            var plain = [], roam = a.cross || i === pts.length - 3;       // the crossings, and the swing over to the vase
-            for (var s = i ? 1 : 0; s <= steps; s++) {
+            var plain = a.cross ? crossing(a, b) : [];
+            for (var s = i ? 1 : 0; !a.cross && s <= steps; s++) {
                 var t = s / steps, u = 1 - t;
                 plain.push({
                     x: u * u * u * a.x + 3 * u * u * t * a2.x + 3 * u * t * t * b2.x + t * t * t * b.x,
@@ -186,7 +264,7 @@
                     side: a.side && a.side === b.side ? a.side : null
                 });
             }
-            if (roam) {
+            if (a.cross || i === pts.length - 3) {
                 plain = Hand.flourish(plain, {
                     amp: (wide ? 17 : 8) * (a.cross ? 1 : .6), waves: a.cross ? (wide ? 2.5 : 1.5) : 1.5,
                     loops: a.cross || [], radius: wide ? 50 : 24, up: b.x > a.x ? -1 : 1
@@ -258,22 +336,33 @@
             return { turn: turn, size: .3 };
         };
 
-        // Every line of words on the page, so that no leaf or flower lies on one.
+        // Keep leaves and flowers clear of text, including the painted window labels.
         var words = [], range = document.createRange();
-        page.querySelectorAll('h2, h3, p, li').forEach(function (el) {
+        page.querySelectorAll('h2, h3, p, li, .windows a').forEach(function (el) {
             range.selectNodeContents(el);
             Array.from(range.getClientRects()).forEach(function (r) {
                 if (r.width > 1) words.push({ l: r.left - P.left - 5, r: r.right - P.left + 5, t: r.top - P.top, b: r.bottom - P.top });
             });
         });
+        // Crossing flowers can reach into the moving illustrations above the gap.
+        var crossingBounds = words.slice();
+        page.querySelectorAll('.bit, .quill, .note img').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var drift = el.dataset.move === 'drift' ? Math.abs(+el.dataset.k) * 1.6 : 0;
+            crossingBounds.push({ l: r.left - P.left - 4, r: r.right - P.left + 4,
+                t: r.top - P.top - drift, b: r.bottom - P.top + drift });
+        });
         var onWords = function (p, turn, k, art, w, h, flipped, sprig) {
-            var c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180), near = words.filter(function (r) { return r.b > p.y - 200 && r.t < p.y + 200; });
+            var bounds = p.zone ? crossingBounds : words;
+            var c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180), near = bounds.filter(function (r) { return r.b > p.y - 200 && r.t < p.y + 200; });
+            // Allow for the space between samples on the taller crossing flowers.
+            var pad = sprig && p.zone ? h * k / 8 : 0;
             return near.length > 0 && [0, .25, .5, .75, 1].some(function (u) {
                 return [0, .25, .5, .75, 1].some(function (v) {
                     var x = (u - art.ax) * w * k, y = (v - art.ay) * h * k;
                     if (flipped) { if (sprig) x = -x; else y = -y; }
                     var X = p.x + x * c - y * s, Y = p.y + x * s + y * c;
-                    return near.some(function (r) { return X > r.l && X < r.r && Y > r.t && Y < r.b; });
+                    return near.some(function (r) { return X > r.l - pad && X < r.r + pad && Y > r.t - pad && Y < r.b + pad; });
                 });
             });
         };
@@ -294,6 +383,7 @@
                 if (other.size > fit.size) { fit = other; lean = -lean; }       // it fits better leaning the other way
                 if (fit.size < .55) { nextBloom = dist + 50; continue; }        // too cramped to look like much; try a little further on
                 while (fit.size > .5 && onWords(p, fit.turn, fit.size, sp, w, H, lean < 0, true)) fit.size -= .05;
+                if (fit.size <= .5 && onWords(p, fit.turn, fit.size, sp, w, H, lean < 0, true)) { nextBloom = dist + 50; continue; }
                 var g = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + fit.turn + ') scale(' + (lean < 0 ? -fit.size : fit.size) + ' ' + fit.size + ')' }, pieceAt(p).blooms);
                 make('image', { href: 'art/' + sp.f + '.webp', x: -w * sp.ax, y: -H * sp.ay, width: w, height: H, 'class': 'bud' }, g);
                 buds.push({ el: g.firstChild, len: p.len + 14 });
@@ -448,16 +538,28 @@
     var ticking = false;
     function tick() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
 
-    var pending;
     function relayout() {
-        clearTimeout(pending);
-        pending = setTimeout(function () { Hand.dress(); turned = -1; measure(); growVine(); frame(); }, 120);
+        Hand.dress();
+        turned = -1;
+        measure();
+        growVine();
+        frame();
     }
     addEventListener('scroll', tick, { passive: true });
-    new ResizeObserver(relayout).observe(page);
-    Hand.palette(); Hand.dress();
-    measure(); growVine(); frame();
-    if (document.fonts) document.fonts.ready.then(relayout);
+    Hand.palette();
+    relayout();
+
+    // Match height changes (especially mobile disclosures) before paint.
+    // Only debounce continuous horizontal resizing of the browser window.
+    var pending, width = page.offsetWidth, height = page.offsetHeight;
+    new ResizeObserver(function () {
+        if (page.offsetWidth === width && page.offsetHeight === height) return;
+        clearTimeout(pending);
+        if (page.offsetWidth !== width) pending = setTimeout(relayout, 120);
+        else relayout();
+        width = page.offsetWidth;
+        height = page.offsetHeight;
+    }).observe(page);
 
     /* ==================== THE WALKERS ==================== */
     // Press one and it hops: a little crouch, up, and a soft landing.
@@ -478,7 +580,7 @@
     });
 
     /* ==================== THE INSTRUMENTS ==================== */
-    // The three in the Narrative picture play when you press them. The files load the first time they come near.
+    // Each illustration has its own playback and dance, including the festival rabbit.
     (function instruments() {
         var bits = document.querySelector('#narrative .bits');
         bits.removeAttribute('aria-hidden');
@@ -487,7 +589,12 @@
             { art: 'large-guitar', name: 'Strum the guitar', file: 'guitar-', count: 8 },      // the next chord each press
             { art: 'character-rabbit-trumpeter', name: 'Hear the rabbit’s horn', file: 'horn-', count: 3, jig: true }
         ].forEach(function (it) {
-            var el = bits.querySelector('[src*="' + it.art + '"]'), sounds = [], turn = 0, live = null;
+            document.querySelectorAll('#narrative .bits img, .holiday-pic').forEach(function (el) {
+                if (el.getAttribute('src') === 'art/' + it.art + '.webp') wireInstrument(el, it);
+            });
+        });
+        function wireInstrument(el, it) {
+            var sounds = [], turn = 0, live = null;
             var load = function (n) {
                 if (!sounds[n]) { sounds[n] = new Audio('audio/' + it.file + (n + 1) + '.mp3'); sounds[n].preload = 'auto'; }
                 return sounds[n];
@@ -529,11 +636,16 @@
             el.alt = it.name; el.tabIndex = 0; el.setAttribute('role', 'button');
             el.addEventListener('click', play);
             el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) play(); } });
+            var holiday = el.closest('.holiday');
+            if (holiday) holiday.addEventListener('holidayclose', function () {
+                if (live && !live.paused) hush(live, 260);
+                if (moving) moving.cancel();
+            });
             new IntersectionObserver(function (seen) {
                 if (seen[0].isIntersecting) ahead();
                 else if (live && !live.paused) hush(live, 1200);       // scrolled away: let it fade
             }, { rootMargin: '150px' }).observe(el);
-        });
+        }
     })();
 
     /* ==================== THE GEARS ==================== */
