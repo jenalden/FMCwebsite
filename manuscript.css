@@ -27,7 +27,7 @@
 @media (min-width: 900px) { :root { --gutter: 130px; --edge: 90px; } }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scrollbar-color: #a98a58 var(--aubergine); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
     margin: 0; color: var(--ink); background: var(--aubergine);
     font: 1.22rem/1.58 'EB Garamond', Georgia, serif;
@@ -69,21 +69,11 @@ a:hover { color: var(--red); }
 [data-side="right"] { padding-right: var(--gutter); padding-left: var(--edge); }
 
 /* ---------- the vine ---------- */
-.vs { fill: none; visibility: hidden; }        /* no fade: hundreds of tiny fades stutter on phones */
-.vs.on { visibility: visible; }
-.v-dark { stroke: var(--outline); stroke-width: 10; stroke-linecap: round; }
-.v-dark.first { stroke-linecap: butt; }      /* hides the join between two pieces */
-.v-stitch { stroke: var(--stitch); stroke-width: 9; stroke-dasharray: 5 7; }
-.v-green { stroke: #6d8a2f; stroke-width: 5.6; stroke-linecap: round; }
-.v-light { stroke: #d9c84e; stroke-width: 1.5; stroke-dasharray: 26 16; transform: translate(-1px, -.6px); }
 .bud { transform: scale(0) rotate(-50deg); transition: transform .9s cubic-bezier(.2, 1.5, .4, 1); }
 .bud.on { transform: none; }
 .settled * { transition: none; }
-@media (max-width: 899px) {
-    .v-dark { stroke-width: 7.4; } .v-stitch { stroke-width: 6.6; stroke-dasharray: 4 5; } .v-green { stroke-width: 4; } .v-light { stroke-width: 1.1; }
-}
-.crossing { height: 150px; }
-@media (min-width: 900px) { .crossing { height: 210px; } }
+.crossing { height: 190px; }
+@media (min-width: 900px) { .crossing { height: 290px; } }
 
 /* ---------- illuminated initials ---------- */
 .initial {
@@ -111,10 +101,19 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
 .contents a { font: 1.35rem/1.2 'Lindum', serif; padding: 9px 2px; color: var(--plum); }
 .contents a:hover { color: var(--red); }
 
+/* ---------- drawn by handmade.js, behind the words ---------- */
+.drawn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; pointer-events: none; }
+.handmade .book, .handmade .leaf, .handmade .scroll-text, .handmade .roller { background: none; border-color: transparent; box-shadow: none; isolation: isolate; }
+.handmade .leaf { position: relative; border: 0; }
+.handmade .scroll-text { position: relative; border: 0; }
+.handmade .roller, .handmade .book { border: 0; }
+.handmade .roller.top::before, .handmade .roller::after { content: none; }
+.drawn-cover { filter: drop-shadow(0 16px 14px rgba(44,20,10,.5)); }
+
 /* ---------- the open book ---------- */
 .book-wrap { padding: 60px 12px 90px; }
 .book {
-    max-width: 1000px; margin: 0 auto; padding: 12px; border-radius: 8px;
+    position: relative; max-width: 1000px; margin: 0 auto; padding: 16px 16px 24px; border-radius: 8px;
     background: linear-gradient(90deg, #7c2720, #a4362b 8%, #8a2a22 50%, #a4362b 92%, #7c2720);
     border: 3px solid var(--outline);
     box-shadow: inset 0 0 0 3px var(--gold), 0 24px 40px -14px rgba(44,20,10,.6);
@@ -134,19 +133,19 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
 .tailpiece { display: block; width: min(280px, 80%); margin: 22px auto 0; }
 @media (min-width: 900px) {
     .book-wrap { padding: 90px 0 130px; }
-    .book { grid-template-columns: 1fr 1fr; padding: 16px 16px 26px; }
+    .book { grid-template-columns: 1fr 1fr; padding: 24px 28px 38px; }
     .leaf { padding: 54px 48px 50px; }
     .leaf + .leaf { margin: 0; }
-    .leaf-left  { border-right: 0; border-radius: 4px 0 0 14px; transform-origin: 100% 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * 62deg));
+    .leaf-left  { border-right: 0; border-radius: 4px 0 0 14px; transform-origin: 100% 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * 84deg));
         background: linear-gradient(90deg, transparent 78%, rgba(92,50,24,.12) 90%, rgba(60,30,14,.42)), var(--vellum-light); }
-    .leaf-right { border-left: 1px solid rgba(60,30,14,.5); border-radius: 0 4px 14px 0; transform-origin: 0 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * -62deg));
+    .leaf-right { border-left: 1px solid rgba(60,30,14,.5); border-radius: 0 4px 14px 0; transform-origin: 0 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * -84deg));
         background: linear-gradient(270deg, transparent 78%, rgba(92,50,24,.12) 90%, rgba(60,30,14,.42)), var(--vellum-light); }
 }
 
 /* ---------- the scroll ---------- */
 .scroll-wrap { padding-block: 10px 90px; }
 .scroll { max-width: 760px; margin: 0 auto; position: relative; }
-.scroll-paper { padding: 0 14px; clip-path: inset(0 0 calc((1 - var(--unroll, 1)) * 100%) 0); }
+.scroll-paper { padding: 0 14px; }
 .scroll-text {
     padding: 52px 20px 58px;
     background:
@@ -169,19 +168,28 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
 }
 .roller::before { left: -13px; } .roller::after { right: -13px; }
 .roller.top { margin-bottom: -20px; }
-.roller.bottom { margin-top: -20px; translate: 0 calc((1 - var(--unroll, 1)) * -1px * var(--paper, 0)); }
-@media (min-width: 900px) { .scroll-text { padding: 70px 64px 74px; } .roller { height: 48px; } }
+/* The bottom roll is pinned to the bottom of the window by the browser itself (position: sticky), so it can't lag behind
+   the page. .unroll is the stretch it may move in; it starts 40px below the top roll, so a little paper always shows. The paper below the roll is off the bottom of the screen; the little
+   that isn't is hidden by a patch of page (::before). */
+.scroll { padding-bottom: 18px; --roll: 38px; }
+.unroll { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; top: calc(var(--roll) + 40px); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; clip-path: inset(-60px -60px -4px); }
+.roller.bottom { flex: none; position: sticky; bottom: 26px; }
+.handmade .roller.bottom::before { content: ''; display: block; position: absolute; z-index: -2; left: 6px; right: 6px; top: 55%; bottom: auto; width: auto; height: 240px; border: 0; border-radius: 0; background: url('art/paper.webp'), var(--vellum); }
+@media (min-width: 900px) { .scroll-text { padding: 70px 64px 74px; } .scroll { --roll: 48px; padding-bottom: 28px; } .roller { height: 48px; } }
 
 /* ---------- domains ---------- */
-.domains-intro { text-align: center; padding-block: 20px 60px; }
+.domains-intro { text-align: center; padding-block: 20px 0; }
 .domains-intro > p { max-width: 36rem; margin: .7em auto 1.6em; }
-.windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 2vw, 26px); max-width: 720px; margin: 0 auto; }
+.windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vw, 24px); margin: 0 auto; }
+@media (max-width: 599px) { .windows { grid-template-columns: repeat(2, 1fr); gap: 18px 14px; } }
 .windows img { display: block; width: 100%; transition: transform .35s, filter .35s; }
 .windows a:hover img, .windows a:focus-visible img { transform: translateY(-8px); filter: brightness(1.14) saturate(1.1) drop-shadow(0 0 16px var(--gold)); }
 
 .domain { text-align: center; }
 .domain .bits { position: absolute; inset: 0; }
 .bit { position: absolute; max-width: none; rotate: var(--r, 0deg); }
+.domain-text { pointer-events: none; }                             /* on phones it lies over the pictures you can press */
+.domain-text > h3, .domain-text > p { pointer-events: auto; }
 .domain-text .shield { width: 190px; }
 .domain h3 { font-size: clamp(3.2rem, 14vw, 4.8rem); margin: .1em 0 .22em; }
 .domain p { font-size: 1.3rem; line-height: 1.48; }
@@ -202,16 +210,34 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
     .domain { min-height: 800px; padding-block: 40px; }
     .domain-text { width: 350px; margin: 0 auto; }
     .domain-text .shield { width: 250px; }
-    .bit { left: var(--x); width: var(--w); top: var(--y); bottom: auto; }
+    /* Pictures shrink with the page, and never come closer to the middle than the edge of the text.
+       --x is where a picture would like to be. The ones on the right are marked .r in the page. */
+    .domain { --size: 1; --keep: 187px; }
+    .bit { width: calc(var(--w) * var(--size)); left: min(var(--x), 50% - var(--keep) - var(--w) * var(--size)); top: var(--y); bottom: auto; }
+    .bit.r { left: max(var(--x), 50% + var(--keep)); }
     .page > .domain { padding-inline: 0; }
 }
+@media (min-width: 900px) and (max-width: 1139px) { .domain { --size: .86; } }
+@media (min-width: 900px) and (max-width: 1019px) { .domain { --size: .74; } .domain h3 { font-size: 4.1rem; } }
+@media (max-width: 379px) { .domain h3 { margin-top: 2.6em; } }      /* the smallest phones: start the words below the pictures */
+/* Two gears that mesh: 16 teeth and 8. Sizes and places are all shares of the box (the big gear's width), so they fit
+   together at any size. The small gear's centre is 67.15% of that width away, at 135deg (down and to the left).
+   If that angle changes, turn both starting angles by the same amount, here and in manuscript.js. */
+.gears { aspect-ratio: 1; }
+@media (max-width: 899px) { .gears { --r: -25deg; left: min(var(--mx), 100% - var(--mw)); } }     /* swing the pair round to clear the shield */
+@media (max-width: 379px) { .gears { width: 80px; left: calc(100% - 80px); } }
+.gears img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; rotate: 135deg; }
+.gears img + img { left: -24.23%; top: 70.73%; width: 53.5%; rotate: 157.5deg; }
+.plays { transform-origin: 50% 85%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .bit[data-move="flicker"] { animation: flicker 2.6s infinite steps(7); transform-origin: 50% 100%; }
 @keyframes flicker { 0%, 100% { filter: brightness(1); } 20% { filter: brightness(1.12); } 45% { filter: brightness(1.02); } 60% { filter: brightness(1.16); } 80% { filter: brightness(.98); } }
 
 .coda { padding-block: 110px 30px; }
 .coda p { max-width: 38rem; margin: 0 auto; font-size: 1.32rem; }
-.procession { height: clamp(150px, 26vw, 250px); overflow: clip; overflow-clip-margin: 10px; border-bottom: 4px solid var(--outline); }
-.procession img { position: absolute; bottom: -7px; left: 50%; height: 100%; width: auto; max-width: none; margin-left: calc(clamp(150px, 26vw, 250px) * -1.22); }
+@media (max-width: 599px) { .coda p, .night > .intro { padding-inline: 18px; } }
+.procession { --tall: clamp(150px, 26vw, 250px); height: var(--tall); overflow-x: clip; overflow-y: visible; border-bottom: 4px solid var(--outline); }
+.walkers { position: absolute; bottom: -7px; left: 50%; height: 100%; aspect-ratio: 759 / 323; margin-left: calc(var(--tall) * -1.22); }
+.walkers img { position: absolute; max-width: none; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- calendar: a purple-dyed leaf written in gold ---------- */
 .night { padding: 70px 14px 80px; color: #f5e6c3; text-align: center; }
@@ -277,13 +303,14 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
 .quiet-month { text-align: center; font-size: 1.4rem; font-style: italic; }
 
 /* ---------- events ---------- */
-.tidings { padding-block: 90px 30px; }
+.tidings { padding-block: 10px 30px; }
 .notes { display: grid; gap: 58px; margin-top: 34px; }
 .note { max-width: 24rem; }
 .note:nth-child(even) { justify-self: end; }
 .note:nth-child(even) img { margin-left: auto; }
 .note img { display: block; height: 170px; width: auto; margin-bottom: 14px; transform-origin: 50% 0; }
 .note.door-note img { height: 250px; }
+.note img.lamp { margin-inline: auto; }
 .note h3 { font-size: 2.1rem; color: var(--plum); margin-bottom: .3em; }
 .note a { overflow-wrap: anywhere; }
 @media (min-width: 900px) {
@@ -292,6 +319,7 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
     .note:nth-child(even) { justify-self: auto; }
     .note:nth-child(even) img { margin-left: 0; }
     .note img { align-self: end; }
+    .note img.lamp { align-self: center; justify-self: center; margin: 0; }
 }
 
 /* ---------- inspiration ---------- */
@@ -331,7 +359,8 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
 .give p { max-width: 30rem; margin-inline: auto; }
 .give h2 { margin-bottom: .3em; }
 .give .button { display: inline-block; font-size: 1.9rem; padding: 16px 44px 14px; }
-.give > img { display: block; width: min(420px, 100%); margin: 40px auto 0; }
+.give > img { display: block; width: min(420px, 100%); margin: 96px auto 0; }      /* room for the vine to swing over and drop into the vase */
+@media (min-width: 900px) { .give > img { margin-top: 140px; } }
 
 footer { color: #e8d2a0; text-align: center; padding: 50px 20px 46px; }
 footer img { width: min(380px, 80vw); filter: invert(.86) sepia(.6) saturate(1.5); }

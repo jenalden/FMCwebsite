@@ -1,0 +1,13 @@
+Sounds for the lyre, guitar and horn on the home page.
+
+Lyre and horn: real harp and trumpet recordings from VSCO 2: Community Edition
+by Versilian Studios / Sam Gossner. Public domain (CC0 1.0).
+https://github.com/sgossner/VSCO-2-CE
+
+Guitar: nylon-string recordings by "quartertone" (Freesound pack 11573, classicalguitar-multisampled),
+as packaged in tonejs-instruments by Nicholas Brosowsky. Creative Commons Attribution 3.0.
+Notes were combined into chords and given a little room sound.
+https://github.com/nbrosowsky/tonejs-instruments   https://creativecommons.org/licenses/by/3.0/
+
+The lyre's eight chords are Pachelbel's Canon in D (about 1680-1700), long out of copyright.
+The horn calls and guitar chords were made for this site.

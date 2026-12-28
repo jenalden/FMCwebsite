@@ -1,4 +1,5 @@
 // Four small, independent parts: the calendar, the vine, scroll motion, and the drawing vellum.
+// handmade.js does the actual drawing of the vine, and of the book and scroll.
 // Without JavaScript the page still reads top to bottom, with every holy day listed.
 (function () {
     'use strict';
@@ -91,7 +92,7 @@
     })();
 
     /* ==================== THE VINE ==================== */
-    var NS = 'http://www.w3.org/2000/svg';
+    var make = Hand.make;
     var svg = document.createElement('div');
     svg.id = 'vine'; svg.setAttribute('aria-hidden', 'true');
     page.appendChild(svg);
@@ -110,24 +111,29 @@
         { f: 'vine-sprig-gold-green', w: 85, h: 112, ax: .06, ay: .94, tilt: 28, size: .72 },
         { f: 'ornament-bluebells', w: 317, h: 400, ax: .04, ay: .98, tilt: 32, size: 1.2 },
         { f: 'vine-sprig-red-flower-gold-curl', w: 125, h: 164, ax: .1, ay: .97, tilt: 18, size: .95 },
-        { f: 'flower-red-blue-spray', w: 167, h: 228, ax: .51, ay: .98, tilt: 0, size: 1.1 },
+        { f: 'flower-red-blue-spray', w: 167, h: 196, ax: .49, ay: .98, tilt: 0, size: .95 },
         { f: 'vine-red-lily', w: 173, h: 243, ax: .39, ay: .98, tilt: 8, size: 1.1 }
     ];
-    var grown = [], tip = 0;
+    var stems = [], buds = [], stemTip = 0, budTip = 0;      // everything on the vine, in the order it grows
+    var line = [], total = 0, vaseY = 0, vine;              // the stem as points (each knows its length so far), and the brush that paints it
 
-    function make(tag, attrs, parent) {
-        var e = document.createElementNS(NS, tag);
-        for (var k in attrs) e.setAttribute(k, attrs[k]);
-        parent.appendChild(e);
-        return e;
-    }
+    // Painted leaves cut from the same artwork, lying on their side with the stalk at ax/ay.
+    var LEAVES = [
+        { f: 'leaf-1', w: 89, h: 52, ax: .135, ay: .462 },
+        { f: 'leaf-4', w: 67, h: 32, ax: .119, ay: .625, size: 1.1 },
+        { f: 'leaf-2', w: 123, h: 57, ax: .073, ay: .561, size: .82 },
+        { f: 'leaf-5', w: 86, h: 35, ax: .081, ay: .657, size: 1.05 },
+        { f: 'leaf-3', w: 148, h: 68, ax: .074, ay: .441, size: .74 },
+        { f: 'leaf-1', w: 89, h: 52, ax: .135, ay: .462, size: .85 },
+        { f: 'leaf-6', w: 107, h: 88, ax: .056, ay: .386, size: .9 }
+    ];
 
     function growVine() {
         var P = page.getBoundingClientRect(), W = P.width, HGT = page.offsetHeight;
         var gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter'));
         var wide = gutter > 80, xL = gutter * .46, xR = W - gutter * .46, amp = wide ? 26 : 8;
         svg.textContent = '';
-        grown = [];
+        stems = []; buds = []; stemTip = budTip = 0;
 
         // 1. The points it passes through. The first is the painted star; the last is the mouth of the vase.
         var at = function (el, fx, fy) {
@@ -135,7 +141,12 @@
             return { x: r.left - P.left + r.width * fx, y: r.top - P.top + r.height * fy };
         };
         var start = at(document.getElementById('first-mark'), .79, .2);
-        var end = at(document.getElementById('last-vase'), .505, .4);
+        var end = at(document.getElementById('last-vase'), .534, .52);
+        var drop = wide ? 100 : 64;                // the last stretch falls straight into the vase
+        // Loops for each crossing in turn: how far along (0-1), and how big. An empty one just meanders.
+        var LOOPS = wide ? [[{ at: .56, size: 1 }], [{ at: .34, size: .8 }, { at: .62, size: 1.05 }], [], [{ at: .42, size: 1.05 }], [{ at: .6, size: .95 }], []]
+                         : [[{ at: .55, size: 1 }], [{ at: .4, size: .9 }], [], [{ at: .6, size: 1.05 }], [{ at: .5, size: 1 }], []];
+        var crossings = 0, zones = {};
         var pts = [start], flip = 1;
         var run = function (s, y0, y1) {          // wander down one side
             if (y1 - y0 < 90) { pts.push({ x: s === 'left' ? xL : xR, y: (y0 + y1) / 2, side: s }); return; }   // too short to wander
@@ -150,92 +161,211 @@
                 if (r.height > 500) {             // a tall opaque block: hug the side, dive behind, come out opposite
                     var mid = (y0 + y1) / 2, dip = wide ? 260 : 170;
                     run(el._from, y0 + pad, mid - dip); run(el._to, mid + dip, y1 - pad);
-                } else { pts.push({ x: el._from === 'left' ? xL : xR, y: y0 + pad }); pts.push({ x: el._to === 'left' ? xL : xR, y: y1 - pad }); }
+                } else { pts.push({ x: el._from === 'left' ? xL : xR, y: y0 + pad, cross: LOOPS[crossings % LOOPS.length], zone: ++crossings }); pts.push({ x: el._to === 'left' ? xL : xR, y: y1 - pad }); }
             } else {
-                if (i === stops.length - 1) y1 = end.y - (wide ? 230 : 150);
+                if (i === stops.length - 1) y1 = end.y - drop - (wide ? 190 : 110);
                 if (y1 - y0 > 90) run(el._to, y0 + 40, y1 - 40);
             }
         });
-        pts.push(end);
+        pts.push({ x: end.x, y: end.y - drop }, end);
+        vaseY = end.y;
 
         // 2. Sample a smooth curve through them (vertical handles make the crossings lazy S-bends).
-        var line = [];
+        line = [];
         for (var i = 0; i < pts.length - 1; i++) {
             var a = pts[i], b = pts[i + 1], dy = b.y - a.y, h = dy * .5;
             var a2 = { x: a.x, y: a.y + h }, b2 = { x: b.x, y: b.y - h };
             if (i === 0) a2 = { x: a.x + (b.x - a.x) * 1.1, y: a.y + 4 };
             var steps = Math.max(6, Math.round(Math.hypot(b.x - a.x, dy) / 9));
+            var plain = [], roam = a.cross || i === pts.length - 3;       // the crossings, and the swing over to the vase
             for (var s = i ? 1 : 0; s <= steps; s++) {
                 var t = s / steps, u = 1 - t;
-                line.push({
+                plain.push({
                     x: u * u * u * a.x + 3 * u * u * t * a2.x + 3 * u * t * t * b2.x + t * t * t * b.x,
                     y: u * u * u * a.y + 3 * u * u * t * a2.y + 3 * u * t * t * b2.y + t * t * t * b.y,
                     side: a.side && a.side === b.side ? a.side : null
                 });
             }
+            if (roam) {
+                plain = Hand.flourish(plain, {
+                    amp: (wide ? 17 : 8) * (a.cross ? 1 : .6), waves: a.cross ? (wide ? 2.5 : 1.5) : 1.5,
+                    loops: a.cross || [], radius: wide ? 50 : 24, up: b.x > a.x ? -1 : 1
+                });
+                if (a.cross) {
+                    zones[a.zone] = [a.y, b.y];
+                    plain.forEach(function (p) { p.zone = a.zone; });
+                }
+            }
+            line = line.concat(plain);
         }
 
-        // 3. Short lengths of stem, in four stacked layers like the outlines in the artwork.
+        line = Hand.track(line);
+        total = line[line.length - 1].len;
+        line.forEach(function (p, i) {
+            p.low = i ? Math.max(line[i - 1].low, p.y) : p.y;      // the lowest the vine has been so far
+        });
+        planPace();
+
+        // 3. Lengths of stem, in layers of ink and paint like the artwork.
         // The vine is cut into short drawings stacked down the page: growing one leaf then only repaints
         // its own piece. As a single page-long drawing it made scrolling stutter on slower phones.
-        var STEP = 3, far = 0, TALL = 500, pieces = [];
-        for (i = 0; i * TALL < HGT; i++) {
-            var sheet = make('svg', { width: W, height: TALL, viewBox: '0 ' + i * TALL + ' ' + W + ' ' + TALL, style: 'top:' + i * TALL + 'px' }, svg);
-            pieces.push({ stems: ['v-dark', 'v-stitch', 'v-green', 'v-light'].map(function (c) { return [make('g', {}, sheet), c]; }), leaves: make('g', {}, sheet), blooms: make('g', {}, sheet) });
-        }
-        var pieceAt = function (y) { return pieces[clamp(Math.floor(y / TALL), 0, pieces.length - 1)]; }, lastPiece = null;
-        for (i = 0; i < line.length - 1; i += STEP) {
-            var bit = line.slice(i, i + STEP + 1), d = 'M' + bit.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L');
-            far = Math.max(far, bit[bit.length - 1].y);
-            var piece = pieceAt(bit[0].y), fresh = piece !== lastPiece;
-            piece.stems.forEach(function (l) { grown.push({ el: make('path', { d: d, 'class': 'vs ' + l[1] + (fresh ? ' first' : '') }, l[0]), y: far }); });
-            lastPiece = piece;
+        vine = Hand.stem(line, total, wide ? 12.5 : 8.6);
+        var SPAN = 20, TALL = 500, pieces = [];
+        var addPiece = function (top, tall) {
+            var sheet = make('svg', { width: W, height: tall, viewBox: '0 ' + top + ' ' + W + ' ' + tall, style: 'top:' + top + 'px' }, svg);
+            return ({ stems: vine.layers.map(function (l) { return make('g', l, sheet); }), leaves: make('g', {}, sheet), blooms: make('g', {}, sheet), sheet: sheet, layers: function () {
+                var first = this.leaves;
+                return vine.layers.map(function (l) { return sheet.insertBefore(make('g', l), first); });
+            } });
+        };
+        for (i = 0; i * TALL < HGT; i++) pieces.push(addPiece(i * TALL, TALL));
+        // Each crossing gets a drawing of its own, so that where it loops the newer stem passes over the older.
+        Object.keys(zones).forEach(function (z) { zones[z] = addPiece(Math.round(zones[z][0] - 120), Math.round(zones[z][1] - zones[z][0] + 240)); });
+        var pieceAt = function (p) { return zones[p.zone] || pieces[clamp(Math.floor(p.y / TALL), 0, pieces.length - 1)]; };
+        for (i = 0; i < line.length - 1; i = j) {
+            var piece = pieceAt(line[i]);
+            for (var j = i + 1; j < line.length - 1 && j < i + SPAN && line[j].zone === line[i].zone; j++);
+            stems.push({ from: line[i].len, to: line[j].len, els: (line[i].zone ? piece.layers() : piece.stems).map(function (g) { return make('path', {}, g); }) });
         }
 
+        // Is there room here, or is another turn of the vine in the way? (Only a loop comes back on itself.)
+        var clear = function (n, x, y, r) {
+            for (var m = Math.max(0, n - 130); m < Math.min(line.length, n + 130); m++) {
+                if (Math.abs(m - n) > 11 && Math.hypot(line[m].x - x, line[m].y - y) < r) return false;
+            }
+            return true;
+        };
+
+        // Nothing may poke past the edge of the page, or out of the margin into the words: turn it just far enough to stay on, and if that isn't enough, shrink it.
+        // mirror: a sprig is flipped left to right, a leaf top to bottom.
+        var keepOn = function (p, turn, art, w, h, flipped, sprig) {
+            var lo = p.side === 'right' ? W - gutter - 8 : 5, hi = p.side === 'left' ? gutter + 8 : W - 5;
+            var inside = function (deg, k) {
+                var c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+                return [[0, 0], [1, 0], [0, 1], [1, 1]].every(function (q) {
+                    var x = (q[0] - art.ax) * w * k, y = (q[1] - art.ay) * h * k;
+                    if (flipped) { if (sprig) x = -x; else y = -y; }
+                    var at = p.x + x * c - y * s;
+                    return at > lo && at < hi;
+                });
+            };
+            for (var k = 1; k > .3; k -= .1) {
+                for (var by = 0; by <= 66; by += 6) {
+                    if (inside(turn + by, k)) return { turn: turn + by, size: k };
+                    if (inside(turn - by, k)) return { turn: turn - by, size: k };
+                }
+            }
+            return { turn: turn, size: .3 };
+        };
+
         // 4. Leaves along the stem, and a flowering sprig now and then.
-        var far0 = function (n) { return line[Math.min(line.length - 1, Math.ceil(n / STEP) * STEP)].y; };
         var dist = 0, nextLeaf = 60, nextBloom = wide ? 560 : 260, out = 1, k = 0, bk = 0;
         for (i = 1; i < line.length - 2; i++) {
             var p = line[i], q = line[i + 1];
             dist += Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y);
             var dir = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;       // 90 = straight down
-            if (dist >= nextBloom && line.length - i > 40) {
+            if (dist >= nextBloom && total - dist > 360 && !p.loop && (!p.zone || [.25, .5, .75, 1].every(function (h) { return clear(i, p.x, p.y - h * (wide ? 150 : 80), wide ? 62 : 50); }))) {
                 // On a side run, stay nearly upright on phones and lean in from the page edge on wide screens.
                 var sp = SPRIGS[bk++ % SPRIGS.length], open = !p.side && Math.abs(Math.cos(dir * Math.PI / 180)) > .45;
                 var H = (wide ? 150 : open ? 92 : 58) * sp.size, w = H * sp.w / sp.h;
                 var lean = open ? (Math.cos(dir * Math.PI / 180) > 0 ? -18 : 18) : (p.side === 'left' ? 1 : -1) * (wide ? (bk % 2 ? 14 : 24) : 3);
-                var g = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + (lean - (lean < 0 ? -sp.tilt : sp.tilt)) + ')' + (lean < 0 ? ' scale(-1 1)' : '') }, pieceAt(p.y).blooms);
+                var seatFor = function (l) { return keepOn(p, l < 0 ? l + sp.tilt : l - sp.tilt, sp, w, H, l < 0, true); };
+                var fit = seatFor(lean), other = seatFor(-lean);
+                if (other.size > fit.size) { fit = other; lean = -lean; }       // it fits better leaning the other way
+                if (fit.size < .55) { nextBloom = dist + 50; continue; }        // too cramped to look like much; try a little further on
+                var g = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + fit.turn + ') scale(' + (lean < 0 ? -fit.size : fit.size) + ' ' + fit.size + ')' }, pieceAt(p).blooms);
                 make('image', { href: 'art/' + sp.f + '.webp', x: -w * sp.ax, y: -H * sp.ay, width: w, height: H, 'class': 'bud' }, g);
-                grown.push({ el: g.firstChild, y: p.y + 20 });
+                buds.push({ el: g.firstChild, len: p.len + 14 });
                 nextBloom = dist + (wide ? 430 : 520); nextLeaf = Math.max(nextLeaf, dist + 50);
-            } else if (dist >= nextLeaf) {
-                var size = (wide ? 1.05 : p.side ? .56 : .8) * (k % 3 === 1 ? .75 : 1), gold = k % 4 === 3;
-                var lg = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + (dir + out * 52) + ') scale(' + size + ' ' + size * out + ')' }, pieceAt(p.y).leaves);
-                var leaf = make('g', { 'class': 'bud' }, lg);
-                make('path', { d: 'M0 0C8-3 9-17 24-20C30-21 33-17 40-19C38-11 34-10 35-4C28-3 28 4 19 6C10 8 5 4 0 0Z', fill: gold ? '#e6a820' : '#66822c', stroke: '#24140f', 'stroke-width': 3, 'stroke-linejoin': 'round' }, leaf);
-                make('path', { d: 'M4-1C13-4 20-12 33-16', fill: 'none', stroke: gold ? '#fff0b0' : '#d9c84e', 'stroke-width': 1.7, 'stroke-linecap': 'round' }, leaf);
-                grown.push({ el: leaf, y: Math.max(far0(i), p.y) + 26 });
+            } else if (dist >= nextLeaf && !p.loop && total - dist > drop + 45) {     // none beside the vase, where the faces are
+                var lf = LEAVES[k % LEAVES.length], size = (wide ? .58 : p.side ? .36 : .46) * (lf.size || 1);
+                if (p.zone) {                     // near a loop, turn the leaf outward, or leave it off
+                    var fits = function (o) {
+                        var a = (dir + o * 48) * Math.PI / 180, reach = lf.w * size;
+                        return clear(i, p.x, p.y, 15) && [.5, 1].every(function (h) { return clear(i, p.x + Math.cos(a) * reach * h, p.y + Math.sin(a) * reach * h, wide ? 17 : 10); });
+                    };
+                    if (!fits(out)) out = -out;
+                    if (!fits(out)) { nextLeaf = dist + 14; continue; }
+                }
+                var seat = keepOn(p, dir + out * (38 + k * 29 % 22), lf, lf.w * size, lf.h * size, out < 0, false);
+                size *= seat.size;
+                var lg = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + seat.turn + ') scale(' + size + ' ' + size * out + ')' }, pieceAt(p).leaves);
+                var leaf = make('image', { href: 'art/' + lf.f + '.webp', x: -lf.w * lf.ax, y: -lf.h * lf.ay, width: lf.w, height: lf.h, 'class': 'bud' }, lg);
+                buds.push({ el: leaf, len: p.len + 14 });
                 nextLeaf = dist + (wide ? 74 : 58) + (k * 37 % 30); out = -out; k++;
             }
         }
-        grown.sort(function (a, b) { return a.y - b.y; });
-        tip = 0;
         svg.classList.add('settled');             // what has already grown stays put when the page is re-measured
-        advance();
+        drawn = Math.max(0, wanted() - behind);
+        draw();
         svg.getBoundingClientRect();
         requestAnimationFrame(function () { svg.classList.remove('settled'); });
     }
-    var reached = 0;
-    function advance() {
+
+    /* How fast it grows. Following the scroll exactly would make the tip dash sideways at every crossing,
+       where a lot of vine fits in very little height. So the length to show is averaged over most of a screen:
+       the tip runs ahead (lower on screen) before a crossing, takes its time across, and catches up after. */
+    var LEAD = .57, SPREAD = .39;                   // where the tip sits, and how far it may stray, in screen heights
+    var pace = [], CELL = 8;                      // running sum of "vine length by this height", every CELL px
+    var drawn = 0, behind = Infinity, deepest = 0, growing = false, lastTime = 0;
+
+    function planPace() {
+        var i = 0, sum = 0, cells = Math.ceil((vaseY + CELL) / CELL);
+        pace = [0];
+        for (var c = 0; c < cells; c++) {
+            while (i < line.length - 1 && line[i + 1].low <= c * CELL) i++;
+            sum += line[0].y > c * CELL ? 0 : line[i].len;
+            pace.push(sum);
+        }
+    }
+    function paceSum(y) {
+        var c = y / CELL, last = pace.length - 1;
+        if (c <= 0) return 0;
+        if (c >= last) return pace[last] + (c - last) * total;
+        var n = Math.floor(c);
+        return pace[n] + (pace[n + 1] - pace[n]) * (c - n);
+    }
+    function lengthBy(y, spread) { return (paceSum(y + spread) - paceSum(y - spread)) * CELL / (2 * spread); }
+    function wanted() {
+        if (still) return total;
         // The vine keeps what it has grown; scrolling back up doesn't undo it.
-        reached = Math.max(reached, scrollY - pageTop + innerHeight * .78);
-        if (still || scrollY + innerHeight > document.documentElement.scrollHeight - 60) reached = still ? Infinity : Math.max(reached, page.offsetHeight);
-        while (tip < grown.length && grown[tip].y <= reached) grown[tip++].el.classList.add('on');
+        deepest = Math.max(deepest, scrollY);
+        var vh = innerHeight, bottom = document.documentElement.scrollHeight - vh - 40;
+        var y = deepest - pageTop + vh * LEAD;
+        // Over the last screen and a half, ease ahead so it reaches the vase just before the page runs out.
+        var short = Math.max(0, vaseY + vh * SPREAD + CELL * 2 - (bottom - pageTop + vh * LEAD));
+        var t = clamp((deepest - bottom) / (vh * 1.5) + 1, 0, 1);
+        return Math.min(total, lengthBy(y + short * t * t * (3 - 2 * t), vh * SPREAD));
+    }
+    function draw() {
+        for (var i = stemTip; i < stems.length && stems[i].from < drawn; i++) {
+            var s = stems[i], d = vine.draw(s.from, s.to, drawn);
+            s.els.forEach(function (e, k) { e.setAttribute('d', d[k]); });
+            if (i === stemTip && drawn >= s.to + vine.reach) stemTip++;       // finished; the rest are redrawn next time
+        }
+        while (budTip < buds.length && buds[budTip].len <= drawn) buds[budTip++].el.classList.add('on');
+    }
+    function grow(now) {
+        var want = wanted(), dt = clamp(now - lastTime, 0, 50);
+        lastTime = now;
+        drawn = Math.max(drawn, Math.min(want, lengthBy(scrollY - pageTop - 80, CELL)));     // don't make anyone wait for vine they've scrolled past
+        drawn += (want - drawn) * (1 - Math.exp(-dt / 90));       // glide, so wheel clicks don't show as jerks
+        if (still || want - drawn < .3) drawn = Math.max(drawn, want);
+        behind = Math.max(0, want - drawn);
+        draw();
+        growing = behind > 0;
+        if (growing) requestAnimationFrame(grow);
+    }
+    function advance() {
+        if (growing) return;
+        growing = true; lastTime = performance.now();
+        requestAnimationFrame(grow);
     }
 
     /* ==================== SCROLL MOTION ==================== */
     var movers = [], pageTop = 0;
     var book = document.querySelector('[data-open]'), scroll = document.querySelector('[data-unroll]');
+    var roll = scroll.querySelector('.roller.bottom'), turned = -1;
     var where = {};
     function topOf(el) { return el.getBoundingClientRect().top + scrollY; }
 
@@ -247,8 +377,19 @@
         });
         where.book = topOf(book);
         where.scroll = topOf(scroll);
-        where.paper = scroll.querySelector('.scroll-paper').offsetHeight;
-        scroll.style.setProperty('--paper', where.paper);
+        where.roll = roll.offsetHeight;
+        where.start = where.scroll + roll.parentNode.offsetTop;       // where the bottom roll rests
+        where.paper = roll.parentNode.offsetHeight - where.roll;      // how far the bottom roll has to travel
+        where.gap = parseFloat(getComputedStyle(roll).bottom) || 0;
+    }
+
+    // Both gears turn from one angle, so they can't slip: 16 teeth drive 8, which goes twice as fast the other way.
+    var gears = { el: document.querySelector('.gears'), scroll: 0, spun: 0 };
+    function turnGears() {
+        if (still) return;
+        var a = gears.scroll + gears.spun;
+        gears.el.children[0].style.rotate = (135 + a).toFixed(2) + 'deg';
+        gears.el.children[1].style.rotate = (157.5 - 2 * a).toFixed(2) + 'deg';
     }
 
     function frame() {
@@ -265,16 +406,18 @@
                 case 'sway':    s.rotate = (m.r + Math.sin(p * 5) * m.k).toFixed(2) + 'deg'; break;
                 case 'swing':   s.rotate = (Math.sin(p * 9) * 9).toFixed(2) + 'deg'; break;
                 case 'spin':    s.rotate = (m.r - p * m.k).toFixed(1) + 'deg'; break;
+                case 'mesh':    gears.scroll = -p * m.k; turnGears(); break;
                 case 'roll':    s.translate = (-p * m.k).toFixed(1) + 'px 0'; s.rotate = (m.r - p * m.k * 1.9).toFixed(1) + 'deg'; break;
                 case 'breathe': s.scale = (1.04 - Math.min(.16, Math.abs(p) * .2)).toFixed(3); break;
                 case 'crawl':   s.translate = (-p * 90).toFixed(1) + 'px 0'; break;
                 case 'walk':    s.translate = (-p * Math.max(innerWidth, 700) * .75).toFixed(1) + 'px ' + (-Math.abs(Math.sin(p * 26)) * 5).toFixed(1) + 'px'; break;
             }
         });
-        // The book finishes opening, and the scroll finishes unrolling, before you need to read them.
-        book.style.setProperty('--open', clamp((scrollY + vh - where.book) / (vh * .55), 0, 1).toFixed(3));
-        var seen = scrollY + vh * .92 - where.scroll;
-        scroll.style.setProperty('--unroll', clamp(seen / where.paper, .06, 1).toFixed(4));
+        // The book is already partway open, and moving, when it first comes into view.
+        book.style.setProperty('--open', clamp((scrollY + vh * 1.35 - where.book) / (vh * .9), 0, 1).toFixed(3));
+        // The bottom roll moves by itself (see .unroll in the CSS). Here we only turn it by as much paper as has come off.
+        var down = clamp(scrollY + vh - where.gap - where.roll - where.start, 0, where.paper);
+        if (down !== turned) { turned = down; Hand.turnRoll(down); }
     }
     var ticking = false;
     function tick() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
@@ -282,12 +425,114 @@
     var pending;
     function relayout() {
         clearTimeout(pending);
-        pending = setTimeout(function () { measure(); growVine(); frame(); }, 120);
+        pending = setTimeout(function () { Hand.dress(); turned = -1; measure(); growVine(); frame(); }, 120);
     }
     addEventListener('scroll', tick, { passive: true });
     new ResizeObserver(relayout).observe(page);
+    Hand.palette(); Hand.dress();
     measure(); growVine(); frame();
     if (document.fonts) document.fonts.ready.then(relayout);
+
+    /* ==================== THE WALKERS ==================== */
+    // Press one and it hops: a little crouch, up, and a soft landing.
+    document.querySelectorAll('.walkers img').forEach(function (el) {
+        var hop = null;
+        el.addEventListener('click', function () {
+            if (still || (hop && hop.playState === 'running')) return;
+            hop = el.animate([
+                { transform: 'none', easing: 'ease-out' },
+                { transform: 'scale(1.06, .9)', offset: .16, easing: 'cubic-bezier(.2, .7, .4, 1)' },
+                { transform: 'translateY(-20%) scale(.97, 1.04) rotate(2deg)', offset: .46, easing: 'cubic-bezier(.6, 0, .8, .4)' },
+                { transform: 'translateY(0) scale(.98, 1.03)', offset: .7, easing: 'ease-out' },
+                { transform: 'scale(1.05, .93)', offset: .8, easing: 'ease-in-out' },
+                { transform: 'scale(.99, 1.015)', offset: .91, easing: 'ease-in-out' },
+                { transform: 'none' }
+            ], { duration: 680 });
+        });
+    });
+
+    /* ==================== THE INSTRUMENTS ==================== */
+    // The three in the Narrative picture play when you press them. The files load the first time they come near.
+    (function instruments() {
+        var bits = document.querySelector('#narrative .bits');
+        bits.removeAttribute('aria-hidden');
+        [
+            { art: 'misc-lyre', name: 'Pluck the lyre', file: 'lyre-', count: 8 },              // the next chord of Pachelbel's Canon each press
+            { art: 'large-guitar', name: 'Strum the guitar', file: 'guitar-', count: 8 },      // the next chord each press
+            { art: 'character-rabbit-trumpeter', name: 'Hear the rabbit’s horn', file: 'horn-', count: 3, jig: true }
+        ].forEach(function (it) {
+            var el = bits.querySelector('[src*="' + it.art + '"]'), sounds = [], turn = 0, live = null;
+            var load = function (n) {
+                if (!sounds[n]) { sounds[n] = new Audio('audio/' + it.file + (n + 1) + '.mp3'); sounds[n].preload = 'auto'; }
+                return sounds[n];
+            };
+            var ahead = function () { for (var n = 0; n < Math.min(4, it.count - 1); n++) load((turn + n) % it.count); };     // ready for quick pressing
+            var hush = function (a, ms) {         // fade out rather than cut off
+                var from = a.volume, t0 = performance.now();
+                a.fading = true;
+                (function step(now) {
+                    if (!a.fading) return;
+                    var v = 1 - (now - t0) / ms;
+                    if (v > 0) { a.volume = Math.min(1, from * v); requestAnimationFrame(step); } else { a.pause(); a.fading = false; }
+                })(t0);
+            };
+            // While it sounds: strings shiver and settle, and the rabbit bobs from foot to foot.
+            var moving = null, dance = function () {
+                if (moving) moving.cancel();
+                if (still) return;
+                if (it.jig) {
+                    var step = function (deg) { return [{ transform: 'rotate(' + deg + 'deg)', easing: 'ease-out' }, { transform: 'translateY(-4%) rotate(0deg) scale(.985, 1.02)', easing: 'ease-in' }]; };
+                    var hops = step(0).concat(step(5), step(-5), step(5), step(-5), step(5), step(-3), [{ transform: 'none' }]);
+                    moving = el.animate(hops, { duration: 2900 });
+                } else {
+                    var sway = [];
+                    for (var k = 0; k <= 48; k++) sway.push({ transform: 'rotate(' + (3.2 * Math.exp(-k / 14) * Math.sin(k / 48 * Math.PI * 12)).toFixed(2) + 'deg)' });
+                    moving = el.animate(sway, { duration: 1700 });
+                }
+            };
+            var play = function () {
+                if (live && !live.paused) hush(live, 260);
+                live = load(turn);
+                turn = (turn + 1) % it.count;
+                ahead();
+                live.fading = false; live.volume = 1; live.currentTime = 0;
+                live.play().catch(function () {});
+                dance();
+            };
+            el.classList.add('plays');
+            el.alt = it.name; el.tabIndex = 0; el.setAttribute('role', 'button');
+            el.addEventListener('click', play);
+            el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) play(); } });
+            new IntersectionObserver(function (seen) {
+                if (seen[0].isIntersecting) ahead();
+                else if (live && !live.paused) hush(live, 1200);       // scrolled away: let it fade
+            }, { rootMargin: '150px' }).observe(el);
+        });
+    })();
+
+    /* ==================== THE GEARS ==================== */
+    // Press them for a good spin that winds down. Press again for more.
+    (function spinGears() {
+        var el = gears.el, PUSH = 820, FASTEST = 1500, speed = 0, last = 0, going = false;     // degrees a second
+        function step(now) {
+            var dt = Math.min(.05, (now - last) / 1000);
+            last = now;
+            gears.spun += speed * dt;
+            speed -= (speed / 1.1 + 25) * dt;      // air and rubbing
+            turnGears();
+            if (speed > 0) requestAnimationFrame(step); else { speed = 0; going = false; gears.spun %= 360; }
+        }
+        function push() {
+            if (still) return;
+            speed = Math.min(FASTEST, speed + PUSH);
+            if (!going) { going = true; last = performance.now(); requestAnimationFrame(step); }
+        }
+        el.parentNode.removeAttribute('aria-hidden');
+        el.classList.add('plays');
+        el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Spin the gears');
+        el.addEventListener('click', push);
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) push(); } });
+    })();
 
     /* ==================== THE VELLUM ==================== */
     (function vellum() {
