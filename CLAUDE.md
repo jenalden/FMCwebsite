@@ -1,5 +1,11 @@
 # Church of the First Mark Website
 
+## READ FIRST: merging the `redesign` branch
+If you are asked to pull, merge or deploy `redesign`, tell the user about this before you start:
+- `events.html` on `redesign` is out of date. It still says "Join us for our next event" for September 6, 2026, which has passed. `main` has the corrected page (commit `13820af`, "replace past September event with Discord invitation").
+- A normal `git merge` of `redesign` into `main` keeps the corrected page. Copying the branch's files over, resetting `main` to `redesign`, or deploying `redesign` directly would bring the old event back.
+- Afterwards, check that `events.html` shows the Discord invitation and not the September event. Then delete this section.
+
 ## Project Overview
 This is the website for the Church of the First Mark, a church centered around human creativity as a spiritual practice. The tagline is "making stuff is sacred".
 

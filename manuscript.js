@@ -239,7 +239,7 @@
         // Nothing may poke past the edge of the page, or out of the margin into the words: turn it just far enough to stay on, and if that isn't enough, shrink it.
         // mirror: a sprig is flipped left to right, a leaf top to bottom.
         var keepOn = function (p, turn, art, w, h, flipped, sprig) {
-            var lo = p.side === 'right' ? W - gutter - 8 : 5, hi = p.side === 'left' ? gutter + 8 : W - 5;
+            var reach = gutter + (sprig ? 8 : -4), lo = p.side === 'right' ? W - reach : 5, hi = p.side === 'left' ? reach : W - 5;
             var inside = function (deg, k) {
                 var c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
                 return [[0, 0], [1, 0], [0, 1], [1, 1]].every(function (q) {
@@ -258,6 +258,26 @@
             return { turn: turn, size: .3 };
         };
 
+        // Every line of words on the page, so that no leaf or flower lies on one.
+        var words = [], range = document.createRange();
+        page.querySelectorAll('h2, h3, p, li').forEach(function (el) {
+            range.selectNodeContents(el);
+            Array.from(range.getClientRects()).forEach(function (r) {
+                if (r.width > 1) words.push({ l: r.left - P.left - 5, r: r.right - P.left + 5, t: r.top - P.top, b: r.bottom - P.top });
+            });
+        });
+        var onWords = function (p, turn, k, art, w, h, flipped, sprig) {
+            var c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180), near = words.filter(function (r) { return r.b > p.y - 200 && r.t < p.y + 200; });
+            return near.length > 0 && [0, .25, .5, .75, 1].some(function (u) {
+                return [0, .25, .5, .75, 1].some(function (v) {
+                    var x = (u - art.ax) * w * k, y = (v - art.ay) * h * k;
+                    if (flipped) { if (sprig) x = -x; else y = -y; }
+                    var X = p.x + x * c - y * s, Y = p.y + x * s + y * c;
+                    return near.some(function (r) { return X > r.l && X < r.r && Y > r.t && Y < r.b; });
+                });
+            });
+        };
+
         // 4. Leaves along the stem, and a flowering sprig now and then.
         var dist = 0, nextLeaf = 60, nextBloom = wide ? 560 : 260, out = 1, k = 0, bk = 0;
         for (i = 1; i < line.length - 2; i++) {
@@ -273,6 +293,7 @@
                 var fit = seatFor(lean), other = seatFor(-lean);
                 if (other.size > fit.size) { fit = other; lean = -lean; }       // it fits better leaning the other way
                 if (fit.size < .55) { nextBloom = dist + 50; continue; }        // too cramped to look like much; try a little further on
+                while (fit.size > .5 && onWords(p, fit.turn, fit.size, sp, w, H, lean < 0, true)) fit.size -= .05;
                 var g = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + fit.turn + ') scale(' + (lean < 0 ? -fit.size : fit.size) + ' ' + fit.size + ')' }, pieceAt(p).blooms);
                 make('image', { href: 'art/' + sp.f + '.webp', x: -w * sp.ax, y: -H * sp.ay, width: w, height: H, 'class': 'bud' }, g);
                 buds.push({ el: g.firstChild, len: p.len + 14 });
@@ -287,7 +308,12 @@
                     if (!fits(out)) out = -out;
                     if (!fits(out)) { nextLeaf = dist + 14; continue; }
                 }
-                var seat = keepOn(p, dir + out * (38 + k * 29 % 22), lf, lf.w * size, lf.h * size, out < 0, false);
+                var seat, tries = 0;
+                do {                              // if it would lie on some words, try the other side of the stem, or leave it off
+                    if (tries) out = -out;
+                    seat = keepOn(p, dir + out * (38 + k * 29 % 22), lf, lf.w * size, lf.h * size, out < 0, false);
+                } while (onWords(p, seat.turn, seat.size, lf, lf.w * size, lf.h * size, out < 0, false) && ++tries < 2);
+                if (tries > 1 || (tries && p.zone && !fits(out))) { nextLeaf = dist + 14; continue; }
                 size *= seat.size;
                 var lg = make('g', { transform: 'translate(' + p.x + ' ' + p.y + ') rotate(' + seat.turn + ') scale(' + size + ' ' + size * out + ')' }, pieceAt(p).leaves);
                 var leaf = make('image', { href: 'art/' + lf.f + '.webp', x: -lf.w * lf.ax, y: -lf.h * lf.ay, width: lf.w, height: lf.h, 'class': 'bud' }, lg);

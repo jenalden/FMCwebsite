@@ -248,7 +248,7 @@ h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing
     border-block: 4px solid var(--outline); box-shadow: inset 0 7px 0 var(--gold), inset 0 10px 0 var(--outline), inset 0 -7px 0 var(--gold), inset 0 -10px 0 var(--outline);
 }
 .night h2 { color: var(--gold-light); }
-.night .intro { margin: .5em auto 1.6em; max-width: 30rem; }
+.night .intro { margin: .5em auto 1.6em; max-width: 30rem; text-wrap: balance; }
 .almanac::before {          /* a scatter of gold stars, kept clear of the words */
     content: ''; position: absolute; inset: 0 -30px 40px; z-index: -1;
     background: radial-gradient(circle, var(--gold-light) 0 1.5px, transparent 2.2px) 0 0 / 58px 58px, radial-gradient(circle, rgba(246,207,98,.6) 0 1px, transparent 1.6px) 29px 29px / 58px 58px;
