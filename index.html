@@ -8,178 +8,202 @@
     <meta property="og:title" content="Church of the First Mark">
     <meta property="og:description" content="Church of the First Mark — making things is sacred.">
     <meta name="twitter:description" content="Church of the First Mark — making things is sacred.">
+    <meta name="theme-color" content="#2a1a2c">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500;600&display=swap">
-    <link rel="stylesheet" href="workshop.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+    <link rel="stylesheet" href="manuscript.css">
 </head>
 <body>
+<a class="skip" href="#about">Skip to the text</a>
 
-<!-- STAGING BANNER: only shows on localhost, so it is harmless if this ever ships. -->
-<div class="staging-banner" hidden>
-    Local staging preview — not the live site.
-    <label><input type="checkbox" id="toggle-placeholders" checked> show placeholder labels</label>
-</div>
+<!-- The whole site is one long manuscript page. manuscript.js draws the vine behind it.
+     data-vine="left|right"  the vine runs down that side of this block
+     data-vine="cross"       the vine changes sides here (behind the block, if it is opaque)
+     data-move="..."         how a picture moves as you scroll; data-k is how much -->
+<div class="page" id="top">
 
-<header class="site-header brocade">
-    <a href="#top" class="brand" id="top">
-        <img src="LogoTextHorizontal.png" alt="Church of the First Mark">
-    </a>
+<!-- ======================= OPENING ======================= -->
+<header class="opening" data-vine="right">
+    <img src="art/character-hand-painting-star.webp" width="309" height="355" alt="" class="first-hand" id="first-mark">
+    <h1><span class="small">Church of the</span> First Mark</h1>
     <p class="tagline">making things is sacred</p>
+    <nav class="contents" aria-label="Sections">
+        <a href="#about">Who we are</a>
+        <a href="#domains">Domains</a>
+        <a href="#holidays">Calendar</a>
+        <a href="#events">Events</a>
+        <a href="#shelf">Inspiration</a>
+        <a href="#mark">Make a mark</a>
+        <a href="#donate">Give</a>
+    </nav>
 </header>
 
-<!-- ============================================================
-     THE WORKSHOP SCENE
-     Every object is a "slot". Drop a file named art/<slot>.png
-     (or .jpg / .webp) into the art folder and it replaces the
-     placeholder automatically. Positions are percentages of the
-     room: --x, --y = top-left corner, --w, --h = size.
-     ============================================================ -->
-<section class="scene-wrap brocade" aria-label="The workshop">
-    <div class="scene" data-slot="scene-room" data-size="1920 × 1080"
-         data-note="The empty workshop: walls, floor, window light. Objects sit on top of it.">
-
-        <a class="hotspot" href="#about" style="--x:3%;--y:5%;--w:12%;--h:30%"
-           data-slot="obj-door" data-size="460 × 650" data-note="A door, slightly open.">
-            <span class="label">the door · who we are</span>
-        </a>
-
-        <a class="hotspot" href="#holidays" style="--x:20%;--y:6%;--w:13%;--h:24%"
-           data-slot="obj-calendar" data-size="500 × 520" data-note="A wall calendar, hand-marked.">
-            <span class="label">the calendar · holy days</span>
-        </a>
-
-        <a class="hotspot" href="#events" style="--x:38%;--y:5%;--w:19%;--h:27%"
-           data-slot="obj-noticeboard" data-size="720 × 580" data-note="A cork board with pinned notes.">
-            <span class="label">the notice board · events</span>
-        </a>
-
-        <a class="hotspot" href="#shelf" style="--x:62%;--y:4%;--w:18%;--h:30%"
-           data-slot="obj-bookshelf" data-size="700 × 650" data-note="A shelf of books, tapes, odd objects.">
-            <span class="label">the shelf · inspiration</span>
-        </a>
-
-        <a class="hotspot" href="#donate" style="--x:85%;--y:8%;--w:11%;--h:22%"
-           data-slot="obj-offering-jar" data-size="420 × 480" data-note="A jar on a small shelf.">
-            <span class="label">the jar · give</span>
-        </a>
-
-        <a class="hotspot" href="#forms" style="--x:3%;--y:42%;--w:21%;--h:52%"
-           data-slot="obj-forms-easel" data-size="800 × 1120" data-note="An easel with a work in progress.">
-            <span class="label">the easel · Forms</span>
-        </a>
-
-        <a class="hotspot" href="#narrative" style="--x:27%;--y:48%;--w:22%;--h:46%"
-           data-slot="obj-narrative-desk" data-size="840 × 1000" data-note="A writing desk, maybe an instrument leaning on it.">
-            <span class="label">the desk · Narrative</span>
-        </a>
-
-        <a class="hotspot" href="#hearth" style="--x:52%;--y:44%;--w:22%;--h:50%"
-           data-slot="obj-hearth" data-size="840 × 1080" data-note="A hearth, a loom, a pot, a basket of yarn.">
-            <span class="label">the hearth · Hearth</span>
-        </a>
-
-        <a class="hotspot" href="#mechanica" style="--x:77%;--y:40%;--w:20%;--h:54%"
-           data-slot="obj-mechanica-bench" data-size="760 × 1160" data-note="A bench with a 3D printer or laser cutter.">
-            <span class="label">the bench · Mechanica</span>
-        </a>
+<!-- ======================= WHO WE ARE: the open book ======================= -->
+<section id="about" class="book-wrap" data-vine="cross">
+    <div class="book" data-open>
+        <div class="leaf leaf-left">
+            <h2>Who we are</h2>
+            <p><span class="initial blue">T</span>he Church of the First Mark was created because we believe that making things is sacred.
+            We are about human creativity in all its forms. Making things is the most reliable
+            way we’ve found to tap into the universal parts of humanity. Creating things, specifically
+            creating things in community, sharing our skills and teaching other people, sharing what we’ve
+            made and putting new things into the world, those are sacred acts. Our goal is to get as many
+            people as possible into a regular spiritual practice of exercising their creativity.</p>
+        </div>
+        <div class="leaf leaf-right">
+            <h3>Why “the First Mark”?</h3>
+            <p><span class="initial red">O</span>ne day many many thousands of years ago, a person used a stick, or a rock, or their finger,
+            or their foot, and made a mark. It was the very first time someone made a mark to try to express
+            a thought, the first intentional act of human creativity. Our church is named in honor of that
+            momentous day.</p>
+            <img src="art/ornament-vine-flower-berries.webp" width="609" height="272" alt="" class="tailpiece" loading="lazy">
+        </div>
     </div>
 </section>
 
-<!-- Plain-text map of the scene, for phones and screen readers. -->
-<nav class="text-map" aria-label="Sections">
-    <a href="#about">Who we are</a>
-    <a href="#domains">Domains</a>
-    <a href="#holidays">Calendar</a>
-    <a href="#events">Events</a>
-    <a href="#shelf">Inspiration</a>
-    <a href="#donate">Give</a>
-</nav>
-
-<main>
-
-<!-- ======================= WHO WE ARE ======================= -->
-<section id="about" class="panel">
-    <h2>Who we are</h2>
-    <p>The Church of the First Mark was created because we believe that making things is sacred.
-    We are about human creativity in all its forms. Making things is the most reliable
-    way we’ve found to tap into the universal parts of humanity. Creating things, specifically
-    creating things in community, sharing our skills and teaching other people, sharing what we’ve
-    made and putting new things into the world, those are sacred acts. Our goal is to get as many
-    people as possible into a regular spiritual practice of exercising their creativity.</p>
-    <h3>Why “the First Mark”?</h3>
-    <p>One day many many thousands of years ago, a person used a stick, or a rock, or their finger,
-    or their foot, and made a mark. It was the very first time someone made a mark to try to express
-    a thought, the first intentional act of human creativity. Our church is named in honor of that
-    momentous day.</p>
-    <h3>Can’t you just make things? Why does this need to be a church?</h3>
-    <p>We want more spirituality in our lives. We know that word means different things to different
-    people. To us it means intentionally seeking a way to connect — to our inner selves, to each
-    other, to something bigger than our individuality. A place to bring some of the aches and pains
-    of our souls and try, to the extent we can, to answer the impossible questions — why are we here?
-    What is the point of us? How can we make the world better than we found it, and maybe ease the
-    path a little for those that come after us? It seems a church is a great place for those kinds
-    of pursuits, but we’ve never encountered a church that centers around human creativity, so we
-    decided to be the church we wanted to see in the world.</p>
-    <p><a href="about.html">Read more about the church, the Stewards, and the Domains →</a></p>
+<!-- ======================= WHY A CHURCH: the unrolled scroll ======================= -->
+<section class="scroll-wrap" data-vine="left">
+    <div class="scroll" data-unroll>
+        <div class="roller top" aria-hidden="true"></div>
+        <div class="scroll-paper"><div class="scroll-text">
+            <h3>Can’t you just make things? Why does this need to be a church?</h3>
+            <p><span class="initial green">W</span>e want more spirituality in our lives. We know that word means different things to different
+            people. To us it means intentionally seeking a way to connect — to our inner selves, to each
+            other, to something bigger than our individuality. A place to bring some of the aches and pains
+            of our souls and try, to the extent we can, to answer the impossible questions — why are we here?
+            What is the point of us? How can we make the world better than we found it, and maybe ease the
+            path a little for those that come after us?</p>
+            <p>It seems a church is a great place for those kinds
+            of pursuits, but we’ve never encountered a church that centers around human creativity, so we
+            decided to be the church we wanted to see in the world.</p>
+            <p class="more"><a href="about.html">Read more about the church, the Stewards, and the Domains</a></p>
+        </div></div>
+        <div class="roller bottom" aria-hidden="true"></div>
+    </div>
 </section>
 
 <!-- ======================= DOMAINS ======================= -->
-<section id="domains" class="panel domains">
+<section id="domains" class="domains-intro" data-vine="left">
     <h2>Domains</h2>
-
     <p>There are endless ways to express creativity, but we’ve noticed that people’s interests
     tend to clump together. To help you find people who make the kinds of things you make, we
     think about creativity in four Domains.</p>
+    <nav class="windows" aria-label="The four Domains">
+        <a href="#forms"><img src="art/window-forms.webp" width="341" height="936" alt="Forms" loading="lazy"></a>
+        <a href="#narrative"><img src="art/window-narrative.webp" width="348" height="936" alt="Narrative" loading="lazy"></a>
+        <a href="#hearth"><img src="art/window-hearth.webp" width="346" height="935" alt="Hearth" loading="lazy"></a>
+        <a href="#mechanica"><img src="art/window-mechanica.webp" width="351" height="936" alt="Mechanica" loading="lazy"></a>
+    </nav>
+</section>
 
-    <div class="domains-art" data-slot="domains" data-size="1200 × 500"
-         data-note="One image for all four: the four stations together, or four hands at work."></div>
-
-    <div class="domain-grid">
-        <!-- Each Domain keeps its id so the scene objects can point straight at it. -->
-        <article id="forms" class="domain">
-            <h3>Forms</h3>
-            <p>Art for art’s sake — making things that don’t need to serve any purpose other than to
-            be art. Painting, drawing, sculpture.</p>
-            <p class="steward">Steward: Jennifer Kesteloot</p>
-        </article>
-        <article id="narrative" class="domain">
-            <h3>Narrative</h3>
-            <p>Things that more directly tell a story. Writing, dance, music, performance of all kinds.</p>
-            <p class="steward">Steward: Eneasz Brodski</p>
-        </article>
-        <article id="hearth" class="domain">
-            <h3>Hearth</h3>
-            <p>The traditionally domestic arts — gardening, cooking, weaving, making soap or candles
-            or clothing.</p>
-            <p class="steward">Steward: Hannah Aldern</p>
-        </article>
-        <article id="mechanica" class="domain">
-            <h3>Mechanica</h3>
-            <p>New and emerging forms of creativity — graphic design, 3D printing, laser cutting,
-            and forms that don’t exist yet.</p>
-        </article>
+<article id="forms" class="domain forms" data-vine="left">
+    <div class="bits" aria-hidden="true">
+        <img class="bit" src="art/character-rabbit-painter.webp" width="344" height="329" alt="" loading="lazy" data-move="drift" data-k="30" style="--x:66%;--y:250px;--w:330px;--mx:24%;--mw:230px;--mb:20px">
+        <img class="bit" src="art/domain-palette.webp" width="198" height="166" alt="" loading="lazy" data-move="roll" data-k="24" style="--x:72%;--y:40px;--w:170px;--mx:68%;--mw:104px;--mt:30px;--r:-8deg">
+        <img class="bit" src="art/domain-bust.webp" width="154" height="324" alt="" loading="lazy" data-move="drift" data-k="-26" style="--x:14%;--y:190px;--w:128px;--mx:2%;--mw:74px;--mt:20px">
+        <img class="bit" src="art/domain-framed-flower.webp" width="182" height="310" alt="" loading="lazy" data-move="sway" data-k="5" style="--x:10%;--y:-10px;--w:120px;--mx:76%;--mw:72px;--mt:165px">
+        <img class="bit" src="art/domain-vase.webp" width="194" height="194" alt="" loading="lazy" data-move="drift" data-k="18" style="--x:24%;--y:430px;--w:150px;--mx:4%;--mw:84px;--mb:40px">
+        <img class="bit" src="art/domain-paintbrush-vase.webp" width="123" height="285" alt="" loading="lazy" data-move="sway" data-k="4" style="--x:26%;--y:20px;--w:84px;--mx:6%;--mw:52px;--mt:215px">
+        <img class="bit" src="art/star-gold-eight-point.webp" width="113" height="120" alt="" loading="lazy" data-move="spin" data-k="120" style="--x:61%;--y:190px;--w:54px;--mx:60%;--mw:30px;--mt:8px">
+        <img class="bit" src="art/ornament-rosette-cream.webp" width="268" height="263" alt="" loading="lazy" data-move="spin" data-k="90" style="--x:62%;--y:590px;--w:80px;--mx:80%;--mw:44px;--mb:236px">
     </div>
+    <div class="domain-text">
+        <img src="art/shield-forms.webp" width="410" height="499" alt="" class="shield" data-move="breathe" loading="lazy">
+        <h3>Forms</h3>
+        <p>Art for art’s sake — making things that don’t need to serve any purpose other than to be art. Painting, drawing, sculpture.</p>
+        <p class="steward">Steward: Jennifer Kesteloot</p>
+    </div>
+</article>
+<div class="crossing" data-vine="cross" aria-hidden="true"></div>
 
-    <p class="domains-coda">They are purposely loose and overlapping — not a strict taxonomy. Is photography a modern
+<article id="narrative" class="domain narrative" data-vine="right">
+    <div class="bits" aria-hidden="true">
+        <img class="bit" src="art/character-fox-storyteller.webp" width="371" height="321" alt="" loading="lazy" data-move="drift" data-k="26" style="--x:2%;--y:250px;--w:330px;--mx:10%;--mw:250px;--mb:24px">
+        <img class="bit" src="art/character-dancer.webp" width="304" height="334" alt="" loading="lazy" data-move="sway" data-k="7" style="--x:68%;--y:30px;--w:230px;--mx:1%;--mw:104px;--mt:40px">
+        <img class="bit" src="art/character-rabbit-trumpeter.webp" width="210" height="250" alt="" loading="lazy" data-move="drift" data-k="-28" style="--x:68%;--y:390px;--w:190px;--mx:74%;--mw:92px;--mt:20px">
+        <img class="bit" src="art/misc-lyre.webp" width="182" height="243" alt="" loading="lazy" data-move="sway" data-k="8" style="--x:22%;--y:20px;--w:120px;--mx:72%;--mw:72px;--mt:175px">
+        <img class="bit" src="art/large-guitar.webp" width="620" height="691" alt="" loading="lazy" data-move="sway" data-k="5" style="--x:1%;--y:-20px;--w:190px;--mx:2%;--mw:74px;--mt:180px">
+        <img class="bit" src="art/domain-castle-scroll.webp" width="280" height="215" alt="" loading="lazy" data-move="drift" data-k="20" style="--x:24%;--y:590px;--w:150px;--mx:68%;--mw:96px;--mb:220px">
+        <img class="bit" src="art/domain-star-book.webp" width="225" height="192" alt="" loading="lazy" data-move="drift" data-k="-14" style="--x:60%;--y:620px;--w:140px;--mx:2%;--mw:82px;--mb:240px">
+    </div>
+    <div class="domain-text">
+        <img src="art/shield-narrative.webp" width="420" height="499" alt="" class="shield" data-move="breathe" loading="lazy">
+        <h3>Narrative</h3>
+        <p>Things that more directly tell a story. Writing, dance, music, performance of all kinds.</p>
+        <p class="steward">Steward: Eneasz Brodski</p>
+    </div>
+</article>
+<div class="crossing" data-vine="cross" aria-hidden="true"></div>
+
+<article id="hearth" class="domain hearth" data-vine="left">
+    <div class="bits" aria-hidden="true">
+        <img class="bit" src="art/character-cat-baker.webp" width="329" height="309" alt="" loading="lazy" data-move="drift" data-k="26" style="--x:67%;--y:250px;--w:320px;--mx:20%;--mw:240px;--mb:20px">
+        <img class="bit" src="art/large-soup.webp" width="561" height="700" alt="" loading="lazy" data-move="drift" data-k="-16" style="--x:72%;--y:-10px;--w:150px;--mx:72%;--mw:92px;--mt:20px">
+        <img class="bit" src="art/domain-yarn-ball.webp" width="133" height="163" alt="" loading="lazy" data-move="roll" data-k="70" style="--x:22%;--y:560px;--w:110px;--mx:2%;--mw:76px;--mb:210px">
+        <img class="bit" src="art/domain-loom-hearth.webp" width="220" height="184" alt="" loading="lazy" data-move="drift" data-k="22" style="--x:11%;--y:30px;--w:190px;--mx:1%;--mw:88px;--mt:0px">
+        <img class="bit" src="art/misc-candles.webp" width="173" height="242" alt="" loading="lazy" data-move="flicker" style="--x:14%;--y:250px;--w:130px;--mx:76%;--mw:70px;--mt:170px">
+        <img class="bit" src="art/domain-pie.webp" width="162" height="97" alt="" loading="lazy" data-move="drift" data-k="16" style="--x:24%;--y:450px;--w:140px;--mx:70%;--mw:92px;--mb:215px">
+        <img class="bit" src="art/domain-preserves.webp" width="191" height="163" alt="" loading="lazy" data-move="drift" data-k="-18" style="--x:63%;--y:600px;--w:130px;--mx:3%;--mw:72px;--mt:190px">
+    </div>
+    <div class="domain-text">
+        <img src="art/shield-hearth.webp" width="419" height="538" alt="" class="shield" data-move="breathe" loading="lazy">
+        <h3>Hearth</h3>
+        <p>The traditionally domestic arts — gardening, cooking, weaving, making soap or candles or clothing.</p>
+        <p class="steward">Steward: Hannah Aldern</p>
+    </div>
+</article>
+<div class="crossing" data-vine="cross" aria-hidden="true"></div>
+
+<article id="mechanica" class="domain mechanica" data-vine="right">
+    <div class="bits" aria-hidden="true">
+        <img class="bit" src="art/character-monkey-machinist.webp" width="388" height="298" alt="" loading="lazy" data-move="drift" data-k="26" style="--x:1%;--y:270px;--w:340px;--mx:8%;--mw:260px;--mb:20px">
+        <img class="bit" src="art/large-3d-printer.webp" width="620" height="678" alt="" loading="lazy" data-move="drift" data-k="-18" style="--x:3%;--y:-10px;--w:210px;--mx:1%;--mw:90px;--mt:0px">
+        <img class="bit" src="art/gear.webp" width="152" height="152" alt="" loading="lazy" data-move="spin" data-k="220" style="--x:69%;--y:20px;--w:150px;--mx:74%;--mw:92px;--mt:16px">
+        <img class="bit" src="art/gear.webp" width="152" height="152" alt="" loading="lazy" data-move="spin" data-k="-390" style="--x:81%;--y:104px;--w:84px;--mx:69%;--mw:50px;--mt:92px">
+        <img class="bit" src="art/domain-pulley.webp" width="127" height="248" alt="" loading="lazy" data-move="drift" data-k="34" style="--x:72%;--y:240px;--w:110px;--mx:82%;--mw:48px;--mt:190px">
+        <img class="bit" src="art/domain-compass.webp" width="113" height="177" alt="" loading="lazy" data-move="sway" data-k="10" style="--x:25%;--y:120px;--w:90px;--mx:5%;--mw:58px;--mt:195px">
+        <img class="bit" src="art/domain-triangle-ruler.webp" width="154" height="114" alt="" loading="lazy" data-move="sway" data-k="9" style="--x:66%;--y:520px;--w:150px;--mx:74%;--mw:84px;--mb:244px">
+        <img class="bit" src="art/domain-hammer.webp" width="102" height="187" alt="" loading="lazy" data-move="sway" data-k="14" style="--x:24%;--y:610px;--w:86px;--mx:3%;--mw:56px;--mb:215px">
+    </div>
+    <div class="domain-text">
+        <img src="art/shield-mechanica.webp" width="421" height="538" alt="" class="shield" data-move="breathe" loading="lazy">
+        <h3>Mechanica</h3>
+        <p>New and emerging forms of creativity — graphic design, 3D printing, laser cutting, and forms that don’t exist yet.</p>
+        
+    </div>
+</article>
+
+<section class="coda" data-vine="right">
+    <p>They are purposely loose and overlapping — not a strict taxonomy. Is photography a modern
     craft that belongs to Mechanica, or a way to tell a personal Narrative? Yes. Is jewelry
     adornment for its own sake, or a domestic art of the Hearth? Also yes. Most people find one
     Domain that calls to them more than the others, but we hope you’ll explore all four.</p>
 </section>
+<div class="procession" aria-hidden="true"><img src="art/character-procession.webp" width="759" height="323" alt="" data-move="walk" loading="lazy"></div>
 
-<!-- ======================= HOLIDAYS ======================= -->
-<section id="holidays" class="panel">
+<!-- ======================= CALENDAR: gold on purple vellum ======================= -->
+<section id="holidays" class="night">
     <h2>Calendar</h2>
-    <p>Below are our festivals and holidays. Celebrate them alone or with others.</p>
+    <p class="intro">Below are our festivals and holidays. Celebrate them alone or with others.</p>
 
-    <div class="holiday-grid">
+    <!-- The months are built by manuscript.js from the articles below. -->
+    <div class="almanac" data-vine="cross" hidden>
+        <div class="month-nav">
+            <button type="button" class="turn prev" aria-label="Previous month">‹</button>
+            <div class="months" tabindex="0" role="group" aria-label="Months of 2027"></div>
+            <button type="button" class="turn next" aria-label="Next month">›</button>
+        </div>
+        <div class="month-dots" aria-label="Jump to a month"></div>
+    </div>
+
+    <div class="holy-days" data-vine="left">
         <!-- One <article> per day, in date order. Text comes from the "Church Holidays" Google Doc.
-             The color class sets the jewel: holidays use the season of their date
-             (winter / spring / summer / autumn); festivals use "festival" plus their Domain. -->
-        <article class="holiday winter">
+             data-date: full date (2027-01-10), or just the month (2027-04) when the day isn't set. -->
+        <article data-date="2027-01-10" data-name="Day of Audacious Ideas" data-art="holiday-castle-in-clouds" class="holiday winter">
             <p class="when">Sunday, January 10, 2027 <span class="tag">proposed</span></p>
-            <h3>Day of Audacious Ideas</h3>
+            <h3 class="bannered"><img src="art/holiday-banner-day-of-audacious-ideas.webp" width="629" height="116" alt="Day of Audacious Ideas" loading="lazy"></h3>
             <p class="lede">A day to dream big. What would you make if nothing was in your way?</p>
             <div class="body">
                 <p>On this day, try to come up with something you want to make that is so outrageous
@@ -194,9 +218,10 @@
                 make them or an approximation of them happen. Can you find someone to work on it with
                 you? What’s the first step you could take?</p>
             </div>
+            <img src="art/holiday-castle-in-clouds.webp" width="341" height="197" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday festival narrative">
+        <article data-date="2027-02-21" data-name="Festival of Narrative" data-art="shield-narrative" class="holiday festival narrative">
             <p class="when">Sunday, February 21, 2027 <span class="tag">proposed</span></p>
             <h3>Festival of Narrative</h3>
             <div class="body">
@@ -205,9 +230,10 @@
                 the favorite pieces of writing you’ve discovered this year, or organize a talent show
                 and celebrate with readings, music, dance, and storytelling in all of its forms.</p>
             </div>
+            <img src="art/character-rabbit-trumpeter.webp" width="210" height="250" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday festival mechanica">
+        <article data-date="2027-03-21" data-name="Festival of Mechanica" data-art="shield-mechanica" class="holiday festival mechanica">
             <p class="when">Sunday, March 21, 2027 <span class="tag">proposed</span></p>
             <h3>Festival of Mechanica</h3>
             <div class="body draft">
@@ -217,22 +243,24 @@
                 shapes from wood or paper to create a new image? Try your hand at prompting an LLM to
                 make art?</p>
             </div>
+            <img src="art/large-3d-printer.webp" width="620" height="678" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday spring">
+        <article data-date="2027-04" data-name="Day of Making" data-art="holiday-pincushion" class="holiday spring">
             <p class="when">April 2027 <span class="tag">date TBD once a venue is confirmed</span></p>
-            <h3>Day of Making</h3>
+            <h3 class="bannered"><img src="art/holiday-banner-day-of-making.webp" width="626" height="117" alt="Day of Making" loading="lazy"></h3>
             <p class="lede">A day-long celebration of making things and creativity in all its forms.</p>
             <div class="body">
                 <p>On a Day of Making we gather together to make and create things all day long —
                 bring your existing projects, or learn a new skill. Sewing, bookbinding, electronics,
                 figure drawing: it’s a day for gathering and celebrating creativity in every form!</p>
             </div>
+            <img src="art/holiday-pincushion.webp" width="146" height="115" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday summer">
+        <article data-date="2027-06-06" data-name="Day of Tools" data-art="holiday-toolbox" class="holiday summer">
             <p class="when">Sunday, June 6, 2027 <span class="tag">proposed</span></p>
-            <h3>Day of Tools</h3>
+            <h3 class="bannered"><img src="art/holiday-banner-day-of-tools.webp" width="583" height="110" alt="Day of Tools" loading="lazy"></h3>
             <p class="lede">A day to honor and appreciate the tools we create with.</p>
             <div class="body">
                 <p>On this day we honor and celebrate the tools we use to make things. If you’re
@@ -240,9 +268,10 @@
                 favorite tools, or treat yourself to a new tool. Or gather with others and bring your
                 favorite tool for show and tell: how it helps you, and why it’s your favorite.</p>
             </div>
+            <img src="art/holiday-toolbox.webp" width="256" height="227" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday festival forms">
+        <article data-date="2027-08-08" data-name="Festival of Forms" data-art="shield-forms" class="holiday festival forms">
             <p class="when">Sunday, August 8, 2027 <span class="tag">proposed</span></p>
             <h3>Festival of Forms</h3>
             <div class="body">
@@ -252,20 +281,22 @@
                 and set up a makeshift gallery — show off the things you’ve made over the past year
                 and get inspiration for your next project.</p>
             </div>
+            <img src="art/character-rabbit-painter.webp" width="344" height="329" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday autumn">
+        <article data-date="2027-10" data-name="Day of Making" data-art="character-bird-star-maker" class="holiday autumn">
             <p class="when">October 2027 <span class="tag">date TBD once a venue is confirmed</span></p>
-            <h3>Day of Making</h3>
+            <h3 class="bannered"><img src="art/holiday-banner-day-of-making.webp" width="626" height="117" alt="Day of Making" loading="lazy"></h3>
             <p class="lede">A day-long celebration of making things and creativity in all its forms.</p>
             <div class="body">
                 <p>On a Day of Making we gather together to make and create things all day long —
                 bring your existing projects, or learn a new skill. Sewing, bookbinding, electronics,
                 figure drawing: it’s a day for gathering and celebrating creativity in every form!</p>
             </div>
+            <img src="art/character-bird-star-maker.webp" width="313" height="255" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday festival hearth">
+        <article data-date="2027-11-14" data-name="Festival of the Hearth" data-art="shield-hearth" class="holiday festival hearth">
             <p class="when">Sunday, November 14, 2027 <span class="tag">proposed</span></p>
             <h3>Festival of the Hearth</h3>
             <div class="body">
@@ -275,11 +306,12 @@
                 time mending a garment or learning to crochet. Autumn is the harvest time, try your
                 hand at preserving something, or baking a pie to share with friends.</p>
             </div>
+            <img src="art/character-cat-baker.webp" width="329" height="309" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article class="holiday winter">
+        <article data-date="2027-12-12" data-name="Feast of the Abandoned Idea" data-art="holiday-offcuts-for-new-hands" class="holiday winter">
             <p class="when">Sunday, December 12, 2027 <span class="tag">proposed</span></p>
-            <h3>Feast of the Abandoned Idea</h3>
+            <h3 class="bannered"><img src="art/holiday-banner-feast-of-the-abandoned-idea.webp" width="645" height="111" alt="Feast of the Abandoned Idea" loading="lazy"></h3>
             <p class="lede">For the half-finished project that’s making you feel bad: accept that it
             will not be finished, and take your energy back.</p>
             <div class="body">
@@ -290,73 +322,88 @@
                 Maybe someone else will get excited about your thing and actually finish it, or not —
                 it’s okay to change your mind sometimes and just let ideas go.</p>
             </div>
+            <img src="art/holiday-offcuts-for-new-hands.webp" width="269" height="207" alt="" class="holiday-pic" loading="lazy">
         </article>
+        <p class="quiet-month" hidden>No holy day this month. Make something anyway.</p>
     </div>
 </section>
 
 <!-- ======================= EVENTS ======================= -->
-<section id="events" class="panel noticeboard">
-    <h2>Notice board</h2>
+<section id="events" class="tidings" data-vine="left">
+    <h2>Events</h2>
     <div class="notes">
-        <div class="note">
+        <div class="note door-note">
+            <img src="art/large-door.webp" width="447" height="700" alt="" data-move="drift" data-k="10" loading="lazy">
             <h3>Next Day of Making</h3>
             <p>Date to be announced. Join the
             <a href="https://discord.gg/Ne7vUj45a7" target="_blank" rel="noopener noreferrer">church Discord</a>
             to hear first.</p>
         </div>
         <div class="note">
+            <img src="art/misc-lantern.webp" width="135" height="208" alt="" data-move="swing" loading="lazy">
             <h3>Host an event</h3>
             <p>Want to run a making session in your Domain? Write to
             <a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a>.</p>
         </div>
         <div class="note">
+            <img src="art/misc-map.webp" width="416" height="237" alt="" data-move="drift" data-k="10" loading="lazy">
             <h3>Past Days of Making</h3>
             <p>March 7, April 26, and September 6, 2026 (Lighthaven, Berkeley).</p>
-            <div class="note-photo" data-slot="past-events" data-size="800 × 600"
-                 data-note="A real photo from a past Day of Making."></div>
         </div>
     </div>
 </section>
+<div class="crossing" data-vine="cross" aria-hidden="true"></div>
 
-<!-- ======================= INSPIRATION SHELF ======================= -->
-<section id="shelf" class="panel">
-    <h2>The shelf</h2>
-    <p class="draft">Things that got us making again. [One sentence on why this shelf exists.]</p>
-    <ul class="shelf">
+<!-- ======================= INSPIRATION ======================= -->
+<section id="shelf" class="inspiration" data-vine="right">
+    <img src="art/large-quill-and-ink.webp" width="620" height="609" alt="" class="quill" data-move="sway" data-k="5" loading="lazy">
+    <h2>Inspiration</h2>
+    <p class="draft">Things that got us making again. [One sentence on why this list exists.]</p>
+    <ul>
         <!-- Copy one <li> per link. The "why" line should be in your own words. -->
-        <li>
-            <a class="draft" href="#">[Video or essay title]</a>
-            <span class="who draft">[creator]</span>
-            <p class="why draft">[Why it matters to us — one line.]</p>
-        </li>
-        <li>
-            <a class="draft" href="#">[Video or essay title]</a>
-            <span class="who draft">[creator]</span>
-            <p class="why draft">[Why it matters to us — one line.]</p>
-        </li>
-        <li>
-            <a class="draft" href="#">[Video or essay title]</a>
-            <span class="who draft">[creator]</span>
-            <p class="why draft">[Why it matters to us — one line.]</p>
-        </li>
+        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
+            <p class="draft">[Why it matters to us — one line.]</p></li>
+        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
+            <p class="draft">[Why it matters to us — one line.]</p></li>
+        <li><a class="draft" href="#shelf">[Video or essay title]</a> <span class="draft">[creator]</span>
+            <p class="draft">[Why it matters to us — one line.]</p></li>
     </ul>
 </section>
 
+<!-- ======================= MAKE A MARK ======================= -->
+<section id="mark" class="mark" data-vine="cross">
+    <div class="mark-card">
+        <img src="art/character-snail-painter.webp" width="362" height="251" alt="" class="snail" data-move="crawl" loading="lazy">
+        <h2>Make a mark</h2>
+        <p>Someone had to go first. Your turn: draw on the vellum with a finger or a mouse.</p>
+        <canvas id="vellum" aria-label="A blank piece of vellum you can draw on"></canvas>
+        <div class="pots" role="group" aria-label="Ink colors">
+            <button type="button" class="pot" data-ink="#e0a21c" aria-label="Gold" aria-pressed="true"></button>
+            <button type="button" class="pot" data-ink="#c8372b" aria-label="Red" aria-pressed="false"></button>
+            <button type="button" class="pot" data-ink="#34509e" aria-label="Blue" aria-pressed="false"></button>
+            <button type="button" class="pot" data-ink="#5f7d2c" aria-label="Green" aria-pressed="false"></button>
+            <button type="button" class="wipe">Fresh vellum</button>
+        </div>
+        <p class="fine">Nothing is saved or sent. It’s just for you.</p>
+    </div>
+</section>
+
 <!-- ======================= GIVE ======================= -->
-<section id="donate" class="panel">
-    <h2>The offering jar</h2>
+<section id="donate" class="give" data-vine="left">
+    <h2>Give</h2>
     <p>We’re a scrappy nonprofit church and every dollar counts. Donations pay for more and
     better Days of Making.</p>
     <p><a class="button" href="donate.html">Give</a></p>
+    <img src="art/character-rabbit-and-dog-with-vase.webp" width="356" height="278" alt="" id="last-vase" loading="lazy">
 </section>
 
-</main>
+</div>
 
-<footer class="site-footer brocade">
-    <p>Church of the First Mark · <a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a></p>
-    <p class="credits draft">Workshop made by: [credit each piece to the member who made it]</p>
+<footer>
+    <img src="LogoTextHorizontal.png" width="1966" height="221" alt="Church of the First Mark" loading="lazy">
+    <p><a href="mailto:stewards@firstmarkchurch.org">stewards@firstmarkchurch.org</a></p>
 </footer>
 
-<script src="slots.js"></script>
+<script src="manuscript.js"></script>
 </body>
 </html>
