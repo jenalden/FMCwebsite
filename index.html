@@ -217,16 +217,28 @@
 
 <!-- ======================= CALENDAR: gold on purple vellum ======================= -->
 <section id="holidays" class="night" data-vine="right">
-    <h2>Calendar <span>2027</span></h2>
+    <h2>Calendar</h2>
     <p class="intro">Celebrate alone or with others. Dates are tentative.</p>
+    <!-- Both links follow the public "Church of the First Mark" Google Calendar, so date changes made there reach subscribers. -->
+    <div class="subscribe">
+        <a class="button" href="https://calendar.google.com/calendar/u/0/r?cid=c_16111db989126424b30b81209a37e461011d5ce0d70cab91da1da27dcd633ab8%40group.calendar.google.com" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+        <a class="button" href="webcal://calendar.google.com/calendar/ical/c_16111db989126424b30b81209a37e461011d5ce0d70cab91da1da27dcd633ab8%40group.calendar.google.com/public/basic.ics">Add to Apple or Outlook</a>
+        <p>Google Calendar only lets you add this from a computer. After that, it shows up on your phone too.</p>
+    </div>
 
     <div class="almanac">
     <div class="year-list" role="group" aria-label="Choose a celebration" hidden></div>
     <div class="holy-days">
         <!-- One <article> per day, in date order. Text comes from the "Church Holidays" Google Doc.
-             data-date: full date (2027-01-10), or just the month (2027-04) when the day isn't set. -->
-        <article data-date="2027-01-10" data-name="Day of Audacious Ideas" data-art="holiday-castle-in-clouds" class="holiday winter">
-            <p class="when">Sunday, January 10, 2027 <span class="tag">proposed</span></p>
+             manuscript.js works out each date from the rule, and two weeks after a day has passed
+             moves it to the bottom with next year's date.
+               data-month="6" data-sunday="2"   the second Sunday in June
+               data-month="4"                   sometime in April, date TBD
+               data-on="2027-11-21"             add this to use a different date, that year only
+             The dates written in the text below are only seen if the script doesn't run.
+             Change dates in the public Google Calendar too: the two are separate. -->
+        <article data-month="1" data-sunday="2" data-name="Day of Audacious Ideas" data-art="holiday-castle-in-clouds" class="holiday winter">
+            <p class="when">Sunday, January 10, 2027 <span class="tag">the second Sunday in January</span></p>
             <h3 class="bannered"><img src="art/holiday-banner-day-of-audacious-ideas.webp" width="629" height="116" alt="Day of Audacious Ideas" loading="lazy"></h3>
             <p class="lede">A day to dream big. What would you make if nothing was in your way?</p>
             <div class="body">
@@ -245,8 +257,8 @@
             <img src="art/holiday-castle-in-clouds.webp" width="341" height="197" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-02-21" data-name="Festival of Narrative" data-art="shield-narrative" class="holiday festival narrative">
-            <p class="when">Sunday, February 21, 2027 <span class="tag">proposed</span></p>
+        <article data-month="2" data-sunday="3" data-name="Festival of Narrative" data-art="shield-narrative" class="holiday festival narrative">
+            <p class="when">Sunday, February 21, 2027 <span class="tag">the third Sunday in February</span></p>
             <h3>Festival of Narrative</h3>
             <div class="body">
                 <p>Winter is a wonderful time to gather around a fire and tell stories. For the
@@ -257,8 +269,8 @@
             <img src="art/character-rabbit-trumpeter.webp" width="210" height="250" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-03-21" data-name="Festival of Mechanica" data-art="shield-mechanica" class="holiday festival mechanica">
-            <p class="when">Sunday, March 21, 2027 <span class="tag">proposed</span></p>
+        <article data-month="3" data-sunday="3" data-name="Festival of Mechanica" data-art="shield-mechanica" class="holiday festival mechanica">
+            <p class="when">Sunday, March 21, 2027 <span class="tag">the third Sunday in March</span></p>
             <h3>Festival of Mechanica</h3>
             <div class="body">
                 <p>Spring is the time for new things. This is a day for modernizing, for appreciating
@@ -270,7 +282,7 @@
             <img src="art/large-3d-printer.webp" width="620" height="678" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-04" data-name="Day of Making" data-art="holiday-pincushion" class="holiday spring">
+        <article data-month="4" data-name="Day of Making" data-art="holiday-pincushion" class="holiday spring">
             <p class="when">April 2027 <span class="tag">date TBD once a venue is confirmed</span></p>
             <h3 class="bannered"><img src="art/holiday-banner-day-of-making.webp" width="626" height="117" alt="Day of Making" loading="lazy"></h3>
             <p class="lede">A day-long celebration of making things and creativity in all its forms.</p>
@@ -282,8 +294,8 @@
             <img src="art/holiday-pincushion.webp" width="146" height="115" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-06-06" data-name="Day of Tools" data-art="holiday-toolbox" class="holiday summer">
-            <p class="when">Sunday, June 6, 2027 <span class="tag">proposed</span></p>
+        <article data-month="6" data-sunday="2" data-name="Day of Tools" data-art="holiday-toolbox" class="holiday summer">
+            <p class="when">Sunday, June 13, 2027 <span class="tag">the second Sunday in June</span></p>
             <h3 class="bannered"><img src="art/holiday-banner-day-of-tools.webp" width="583" height="110" alt="Day of Tools" loading="lazy"></h3>
             <p class="lede">A day to honor and appreciate the tools we create with.</p>
             <div class="body">
@@ -295,8 +307,8 @@
             <img src="art/holiday-toolbox.webp" width="256" height="227" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-08-08" data-name="Festival of Forms" data-art="shield-forms" class="holiday festival forms">
-            <p class="when">Sunday, August 8, 2027 <span class="tag">proposed</span></p>
+        <article data-month="8" data-sunday="2" data-name="Festival of Forms" data-art="shield-forms" class="holiday festival forms">
+            <p class="when">Sunday, August 8, 2027 <span class="tag">the second Sunday in August</span></p>
             <h3>Festival of Forms</h3>
             <div class="body">
                 <p>During the Festival of Forms, we celebrate art for its own sake. We revel in the
@@ -308,7 +320,7 @@
             <img src="art/character-rabbit-painter.webp" width="344" height="329" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-10" data-name="Day of Making" data-art="character-bird-star-maker" class="holiday autumn">
+        <article data-month="10" data-name="Day of Making" data-art="character-bird-star-maker" class="holiday autumn">
             <p class="when">October 2027 <span class="tag">date TBD once a venue is confirmed</span></p>
             <h3 class="bannered"><img src="art/holiday-banner-day-of-making.webp" width="626" height="117" alt="Day of Making" loading="lazy"></h3>
             <p class="lede">A day-long celebration of making things and creativity in all its forms.</p>
@@ -320,8 +332,8 @@
             <img src="art/character-bird-star-maker.webp" width="313" height="255" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-11-14" data-name="Festival of the Hearth" data-art="shield-hearth" class="holiday festival hearth">
-            <p class="when">Sunday, November 14, 2027 <span class="tag">proposed</span></p>
+        <article data-month="11" data-sunday="2" data-name="Festival of the Hearth" data-art="shield-hearth" class="holiday festival hearth">
+            <p class="when">Sunday, November 14, 2027 <span class="tag">the second Sunday in November</span></p>
             <h3>Festival of the Hearth</h3>
             <div class="body">
                 <p>The Festival of the Hearth is a day to celebrate the things we make that serve a
@@ -333,8 +345,8 @@
             <img src="art/character-cat-baker.webp" width="329" height="309" alt="" class="holiday-pic" loading="lazy">
         </article>
 
-        <article data-date="2027-12-12" data-name="Feast of the Abandoned Idea" data-art="holiday-offcuts-for-new-hands" class="holiday winter">
-            <p class="when">Sunday, December 12, 2027 <span class="tag">proposed</span></p>
+        <article data-month="12" data-sunday="2" data-name="Feast of the Abandoned Idea" data-art="holiday-offcuts-for-new-hands" class="holiday winter">
+            <p class="when">Sunday, December 12, 2027 <span class="tag">the second Sunday in December</span></p>
             <h3 class="bannered"><img src="art/holiday-banner-feast-of-the-abandoned-idea.webp" width="645" height="111" alt="Feast of the Abandoned Idea" loading="lazy"></h3>
             <p class="lede">For the half-finished project that’s making you feel bad: accept that it
             will not be finished, and take your energy back.</p>

@@ -47,16 +47,53 @@
         var days = Array.from(document.querySelectorAll('.holiday'));
         var compact = matchMedia('(max-width: 899px)');
         var now = new Date();
+        // For testing on this computer only: http://localhost:8080/?today=2027-01-24
+        var pretend = location.hostname === 'localhost' && /[?&]today=(\d+)-(\d+)-(\d+)/.exec(location.search);
+        if (pretend) now = new Date(pretend[1], pretend[2] - 1, pretend[3]);
         now.setHours(0, 0, 0, 0);
         var active;
+
+        // When a celebration falls in a given year. Without a set day, it lasts until the month ends.
+        function occurrence(day, year) {
+            var month = day.dataset.month - 1, sunday = Number(day.dataset.sunday);
+            var on = (day.dataset.on || '').split('-').map(Number);
+            var date = null;
+            if (on[0] === year) date = new Date(year, on[1] - 1, on[2]);
+            else if (sunday) date = new Date(year, month, 1 + (7 - new Date(year, month, 1).getDay()) % 7 + 7 * (sunday - 1));
+            return {year: year, date: date, moved: on[0] === year && sunday > 0, start: date || new Date(year, month, 1), end: date || new Date(year, month + 1, 0)};
+        }
+        // Keep each celebration in place for two weeks after it ends, then show next year's.
+        days.forEach(function (day) {
+            var year = now.getFullYear() - 1, when, leaves;
+            do {
+                when = occurrence(day, year++);
+                leaves = new Date(when.end);
+                leaves.setDate(leaves.getDate() + 14);
+            } while (leaves <= now);
+            day.when = when;
+
+            var line = day.querySelector('.when'), tag = line.querySelector('.tag');
+            line.firstChild.data = when.start.toLocaleDateString('en-US', when.date
+                ? {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}
+                : {month: 'long', year: 'numeric'}) + ' ';
+            if (when.moved) tag.textContent = 'usually ' + tag.textContent;
+            else if (when.date && !day.dataset.sunday) tag.remove();      // the day is set, so no "date TBD"
+        });
+        days.sort(function (a, b) { return a.when.start - b.when.start; });
+        days.forEach(function (day) { day.parentNode.append(day); });
+
         var buttons = days.map(function (day) {
-            var parts = day.dataset.date.split('-').map(Number);
-            var month = new Date(parts[0], parts[1] - 1, 1);
+            var when = day.when;
             var button = document.createElement('button');
             var date = document.createElement('span');
-            date.textContent = month.toLocaleString('en-US', {month: 'short'}) + (parts[2] ? ' ' + parts[2] : '');
+            date.textContent = when.start.toLocaleDateString('en-US', when.date ? {month: 'short', day: 'numeric'} : {month: 'short'});
+            if (when.year !== now.getFullYear()) {
+                var year = document.createElement('small');
+                year.textContent = ' ' + when.year;
+                date.append(year);
+            }
             button.type = 'button';
-            button.id = 'day-' + day.dataset.date;
+            button.id = 'day-' + new Date(2000, day.dataset.month - 1).toLocaleString('en-US', {month: 'long'}).toLowerCase();
             day.id = button.id + '-details';
             button.setAttribute('aria-controls', day.id);
             button.append(date, document.createTextNode(day.dataset.name));
@@ -93,11 +130,7 @@
         }
 
         // A month without a confirmed day stays upcoming until the month ends.
-        var upcoming = days.find(function (day) {
-            var p = day.dataset.date.split('-').map(Number);
-            var end = p[2] ? new Date(p[0], p[1] - 1, p[2]) : new Date(p[0], p[1], 0);
-            return end >= now;
-        }) || days[0];
+        var upcoming = days.find(function (day) { return day.when.end >= now; }) || days[0];
         buttons[days.indexOf(upcoming)].classList.add('upcoming');
         select(compact.matches ? null : upcoming);
         layout();
