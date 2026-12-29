@@ -1,0 +1,505 @@
+/* The home page as an illuminated manuscript.
+   Colors are taken from the artwork, so text, vine and pictures read as one hand. */
+
+@font-face { font-family: 'Lindum'; src: url('Lindum-Regular.ttf') format('truetype'); font-display: optional; }
+
+:root {
+    --vellum: #f7ecd2;
+    --vellum-light: #fdf6e3;
+    --vellum-deep: #e8d2a0;
+    --ink: #2c1a14;
+    --outline: #24140f;       /* the dark line around everything in the artwork */
+    --stitch: #a8683a;        /* the lighter dashes in that line */
+    --red: #b52f25;           /* Forms */
+    --blue: #2f4a96;          /* Narrative */
+    --green: #4f6b22;         /* Hearth */
+    --gold: #e0a21c;
+    --gold-light: #f6cf62;
+    --gold-ink: #8a5a08;      /* Mechanica; gold dark enough to read on vellum */
+    --plum: #5a2d4d;
+    --plum-deep: #35182f;
+    --aubergine: #22131f;
+    --draft: #b4532a;
+
+    --gutter: 46px;           /* the margin the vine grows in; manuscript.js reads this */
+    --edge: 18px;             /* the margin on the other side */
+}
+@media (min-width: 900px) { :root { --gutter: 130px; --edge: 90px; } }
+
+* { box-sizing: border-box; }
+html { scrollbar-color: #a98a58 var(--aubergine); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; color: var(--ink); background: var(--aubergine);
+    font: 1.22rem/1.58 'EB Garamond', Georgia, serif;
+    overflow-x: clip;
+}
+img { max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: 'Lindum', Georgia, serif; font-weight: normal; line-height: 1.12; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(2.7rem, 9vw, 4.4rem); color: var(--red); }
+p { margin: 0 0 1em; text-wrap: pretty; }
+a { color: var(--blue); text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.skip { position: absolute; left: -999px; z-index: 10; background: var(--vellum); padding: 8px 14px; }
+.skip:focus { left: 8px; top: 8px; }
+.draft { color: var(--draft); }
+
+/* ---------- ribbon bookmark ---------- */
+.bookmark {
+    --width: 54px;
+    --length: 88px;
+    /* Center on the gold binding, leaving breathing room at the viewport edge. */
+    --inset: max(16px, (100% - 1180px - var(--width)) / 2 - 7px);
+    position: fixed; top: -16px; right: var(--inset); z-index: 8;
+    filter: drop-shadow(1px 3px 2px #21101a66);
+    transition: transform .62s cubic-bezier(.25, 1.45, .4, 1);
+    transition-timing-function: linear(0, .12 8%, .49 19%, .93 32%, 1.1 42%, 1.12 47%, 1.09 53%, 1 65%, .975 73%, .983 80%, 1 92%, 1);
+}
+.bookmark[inert] {
+    transform: translateY(-110%);
+    transition: transform .32s cubic-bezier(.55, 0, .85, .45);
+}
+.bookmark button {
+    display: block; width: var(--width); height: calc(var(--length) + 16px);
+    cursor: pointer; padding: 0; border: none; position: relative;
+    background: var(--outline);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transition: transform .22s ease-out;
+}
+.bookmark button::before {
+    content: ''; position: absolute; inset: 0 2px 4px; clip-path: inherit;
+    background:
+        url('art/star-gold-eight-point.webp') center 22px / 64% auto no-repeat,
+        repeating-linear-gradient(#ffce67 0 4px, transparent 4px 7px) 4px 0 / 1.5px 100% no-repeat,
+        repeating-linear-gradient(#ffce67 0 4px, transparent 4px 7px) right 4px top / 1.5px 100% no-repeat,
+        url('art/paper.webp') center / 240px,
+        linear-gradient(95deg, #761423, #b52f25 24%, #ce422b 53%, #9c1d23 85%, #731422);
+    background-blend-mode: normal, normal, normal, multiply, normal;
+}
+.bookmark button::after {
+    content: ''; position: absolute; top: 67%; left: 50%; transform: translate(-50%, -50%);
+    width: 43%; height: 3px; border-radius: 3px; background: #ffdc81;
+    box-shadow: 0 -7px #ffdc81, 0 7px #ffdc81, 0 -6px #5c1611, 0 1px #5c1611, 0 8px #5c1611;
+}
+@media (hover: hover) {
+    .bookmark button:hover { transform: translateY(4px); }
+}
+.bookmark:has(button:focus-visible) { filter: drop-shadow(0 0 4px white) drop-shadow(0 0 3px var(--blue)); }
+#quick-contents {
+    position: fixed; inset: calc(var(--length) + 6px) var(--inset) auto auto; margin: 0;
+    width: min(300px, 94vw); max-height: calc(100dvh - var(--length) - 18px); overflow: auto;
+    background: url('art/paper.webp'), var(--vellum); color: var(--ink);
+    padding: 20px 24px; border: 2px solid var(--outline);
+    box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 6px var(--outline), 0 10px 24px #24140f55;
+    transform-origin: top right;
+}
+#quick-contents:popover-open { animation: unfold .18s ease-out; }
+@keyframes unfold { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
+#quick-contents h2 { font-size: 2.1rem; text-align: center; margin-bottom: 10px; }
+#quick-contents a {
+    display: block; padding: 11px 24px; border-top: 1px solid #a8683a66;
+    color: var(--plum); text-decoration: none; font: 1.25rem/1.15 'Lindum', Georgia, serif;
+}
+#quick-contents a:hover, #quick-contents [aria-current] { color: var(--red); }
+#quick-contents [aria-current] { background: url('art/ornament-starburst.webp') left center / 20px no-repeat; }
+#quick-contents a:last-child { text-align: center; font: italic 1.1rem/1.3 'EB Garamond', Georgia, serif; padding-inline: 0; }
+@media (max-width: 899px), (max-height: 600px) {
+    .bookmark { --width: 44px; --length: 68px; }
+    .bookmark button::before { background-position-y: 19px, 0, 0, center, center; }
+    .bookmark button::after { top: 66%; height: 2px; box-shadow: 0 -6px #ffdc81, 0 6px #ffdc81, 0 -5px #5c1611, 0 1px #5c1611, 0 7px #5c1611; }
+}
+@media (max-width: 899px) {
+    .bookmark { --inset: max(9px, env(safe-area-inset-right)); }
+}
+
+/* ---------- the page ---------- */
+.page {
+    position: relative; max-width: 1180px; margin: 0 auto; overflow: clip;
+    background:
+        radial-gradient(circle at 12% 4%, rgba(168,104,58,.14), transparent 420px),
+        radial-gradient(circle at 92% 30%, rgba(168,104,58,.12), transparent 520px),
+        radial-gradient(circle at 8% 72%, rgba(168,104,58,.12), transparent 560px),
+        var(--vellum);
+}
+.page::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: url('art/paper.webp'); animation: ink-in .55s ease-out;
+}
+/* A narrow gilt rule and a stitched leather turn-in at each edge. */
+@media (min-width: 1180px) {
+    body {
+        background: linear-gradient(#271529e8, #271529e8), url('art/leather-old.webp') center top / 320px, var(--aubergine);
+    }
+    .page {
+        box-shadow: 0 0 0 2px var(--outline), 0 0 0 4px #c59749, 0 0 0 6px #40202a,
+                    0 0 0 8px #906536, 0 0 0 10px var(--outline), 0 10px 32px 10px #130914aa;
+    }
+    .page::after {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        box-shadow: inset 14px 0 12px -12px #82400f66, inset -14px 0 12px -12px #82400f66;
+    }
+    body::before {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        margin-inline: auto; max-width: 1226px; bottom: 260px;
+        background: repeating-linear-gradient(#ce9e5659 0 5px, transparent 5px 11px) left / 1px 100% no-repeat,
+                    repeating-linear-gradient(#ce9e5659 0 5px, transparent 5px 11px) right / 1px 100% no-repeat;
+    }
+    body { position: relative; }
+}
+
+/* Layers: section backgrounds 0, vine 1, everything readable 2.
+   Sections must not create a stacking context, or the vine can't pass between. */
+#vine { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#vine svg { position: absolute; left: 0; overflow: visible; }
+.page > header, .page > section, .page > article, .page > div { position: relative; }
+.page > * > * { position: relative; z-index: 2; }
+[data-side="left"]  { padding-left: var(--gutter); padding-right: var(--edge); }
+[data-side="right"] { padding-right: var(--gutter); padding-left: var(--edge); }
+
+/* ---------- the vine ---------- */
+.bud { transform: scale(0) rotate(-50deg); transition: transform .9s cubic-bezier(.2, 1.5, .4, 1); }
+.bud.on { transform: none; }
+.settled * { transition: none; }
+.crossing { height: 112px; }
+@media (min-width: 900px) { .crossing { height: 155px; } }
+
+/* ---------- illuminated initials ---------- */
+.initial {
+    float: left; width: 1.42em; height: 1.42em; margin: .08em .16em .02em 0;
+    display: grid; place-items: center; font: 3.5rem/1 'Lindum', serif; color: var(--gold-light);
+    text-shadow: 0 0 1px #000, 0 2px 0 var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline);
+    border: 5px solid var(--gold); outline: 2px solid var(--outline); box-shadow: inset 0 0 0 2px var(--outline);
+    background:
+        radial-gradient(circle at 0 0, var(--gold) 0 9px, var(--outline) 9px 11px, transparent 12px),
+        radial-gradient(circle at 100% 0, var(--gold) 0 9px, var(--outline) 9px 11px, transparent 12px),
+        radial-gradient(circle at 0 100%, var(--gold) 0 9px, var(--outline) 9px 11px, transparent 12px),
+        radial-gradient(circle at 100% 100%, var(--gold) 0 9px, var(--outline) 9px 11px, transparent 12px),
+        radial-gradient(rgba(255,255,255,.3) 1px, transparent 1.6px) 0 0 / 11px 11px,
+        var(--c);
+}
+.initial.blue { --c: #2f4a96; } .initial.red { --c: #a92a22; } .initial.green { --c: #4f6b22; }
+
+/* ---------- opening ---------- */
+.first-hand {
+    width: min(400px, 74vw); aspect-ratio: 309 / 355; max-height: 46svh; margin-bottom: 10px;
+}
+.first-hand img { width: 100%; height: 100%; object-fit: contain; }
+.first-hand .painted { animation: ink-in .42s ease-out; }
+@media (scripting: enabled) {
+    /* Keep a small mark at the vine's origin if the painting is slow or unavailable. */
+    .first-hand:not(:has(.painted))::before {
+        content: '✦'; position: absolute; left: 79%; top: 20%; transform: translate(-50%, -50%);
+        color: var(--gold); font: 4rem/1 Georgia, serif; text-shadow: 0 1px 1px var(--gold-ink);
+        animation: ink-in .3s .16s backwards;
+    }
+}
+.opening h1, .opening .tagline, .opening .contents { animation: ink-in .36s ease-out; }
+@keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
+.opening { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: 34px 60px; }
+
+h1 { font-size: clamp(3.5rem, 16vw, 8.4rem); color: var(--red); line-height: .92; letter-spacing: -.01em; }
+@media (max-width: 359px) { h1 { font-size: 15vw; } }
+h1 .small { display: block; font-size: .42em; color: var(--plum); letter-spacing: .01em; margin-bottom: .14em; }
+.tagline { font-size: clamp(1.7rem, 6vw, 2.3rem); font-style: italic; color: var(--gold-ink); margin: .5em 0 1.1em; }
+.contents { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; max-width: 34rem; }
+.contents a { font: 1.35rem/1.2 'Lindum', serif; padding: 9px 2px; color: var(--plum); }
+.contents a:hover { color: var(--red); }
+
+/* ---------- drawn by handmade.js, behind the words ---------- */
+.drawn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; pointer-events: none; }
+.handmade .book, .handmade .leaf, .handmade .scroll-text, .handmade .roller { background: none; border-color: transparent; box-shadow: none; isolation: isolate; }
+.handmade .leaf { position: relative; border: 0; }
+.handmade .scroll-text { position: relative; border: 0; }
+.handmade .roller, .handmade .book { border: 0; }
+.handmade .roller.top::before, .handmade .roller::after { content: none; }
+.drawn-cover { filter: drop-shadow(0 16px 14px rgba(44,20,10,.5)); }
+
+/* ---------- the open book ---------- */
+.book-wrap { padding: 60px 12px 90px; }
+.book {
+    position: relative; max-width: 1000px; margin: 0 auto; padding: 16px 16px 24px; border-radius: 8px;
+    background: linear-gradient(90deg, #7c2720, #a4362b 8%, #8a2a22 50%, #a4362b 92%, #7c2720);
+    border: 3px solid var(--outline);
+    box-shadow: inset 0 0 0 3px var(--gold), 0 24px 40px -14px rgba(44,20,10,.6);
+    display: grid;
+}
+.leaf {
+    padding: 30px 22px; min-width: 0;
+    background: var(--vellum-light);
+    border: 2px solid var(--outline);
+    /* the stack of pages underneath */
+    box-shadow: 0 3px 0 -1px var(--vellum-deep), 0 4px 0 0 var(--stitch), 0 7px 0 -1px var(--vellum-deep), 0 8px 0 0 var(--outline);
+}
+.leaf + .leaf { margin-top: 12px; margin-bottom: 8px; }
+.leaf h2 { margin-bottom: .4em; }
+.leaf h3 { font-size: clamp(1.9rem, 6.4vw, 2.5rem); color: var(--blue); margin-bottom: .55em; }
+.leaf p:last-of-type { margin-bottom: 0; }
+.tailpiece { display: block; width: min(280px, 80%); margin: 22px auto 0; }
+@media (min-width: 900px) {
+    .book-wrap { padding: 90px 0 130px; }
+    .book { grid-template-columns: 1fr 1fr; padding: 24px 28px 38px; }
+    .leaf { padding: 54px 48px 50px; }
+    .leaf + .leaf { margin: 0; }
+    .leaf-left  { border-right: 0; border-radius: 4px 0 0 14px; transform-origin: 100% 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * 84deg));
+        background: linear-gradient(90deg, transparent 78%, rgba(92,50,24,.12) 90%, rgba(60,30,14,.42)), var(--vellum-light); }
+    .leaf-right { border-left: 1px solid rgba(60,30,14,.5); border-radius: 0 4px 14px 0; transform-origin: 0 50%; transform: perspective(2200px) rotateY(calc((1 - var(--open, 1)) * -84deg));
+        background: linear-gradient(270deg, transparent 78%, rgba(92,50,24,.12) 90%, rgba(60,30,14,.42)), var(--vellum-light); }
+}
+
+/* ---------- the scroll ---------- */
+.scroll-wrap { padding-block: 10px 90px; }
+.scroll { max-width: 760px; margin: 0 auto; position: relative; }
+.scroll-paper { padding: 0 14px; }
+.scroll-text {
+    padding: 52px 20px 58px;
+    background:
+        linear-gradient(rgba(92,50,24,.38), transparent 46px),
+        linear-gradient(0deg, rgba(92,50,24,.38), transparent 46px),
+        linear-gradient(90deg, rgba(168,104,58,.28), transparent 26px, transparent calc(100% - 26px), rgba(168,104,58,.28)),
+        #f8e4b6;
+    border-inline: 3px solid var(--outline);
+}
+.scroll-text h3 { font-size: clamp(1.9rem, 6.4vw, 2.7rem); color: var(--green); margin-bottom: .6em; }
+.scroll-text .more { margin: 1.2em 0 0; }
+.roller {
+    position: relative; z-index: 1; height: 38px; border: 3px solid var(--outline); border-radius: 9px;
+    background: linear-gradient(#b98947, #fbe9bd 26%, #f1d598 55%, #a87238 92%);
+    box-shadow: 0 8px 14px -5px rgba(44,20,10,.55);
+}
+.roller::before, .roller::after {
+    content: ''; position: absolute; top: 3px; bottom: 3px; width: 13px; border: 3px solid var(--outline); border-radius: 6px;
+    background: linear-gradient(#8a2a22, #d2513f 35%, #7c2720);
+}
+.roller::before { left: -13px; } .roller::after { right: -13px; }
+.roller.top { margin-bottom: -20px; }
+/* The bottom roll is pinned to the bottom of the window by the browser itself (position: sticky), so it can't lag behind
+   the page. .unroll is the stretch it may move in; it starts 40px below the top roll, so a little paper always shows. The paper below the roll is off the bottom of the screen; the little
+   that isn't is hidden by a patch of page (::before). */
+.scroll { padding-bottom: 18px; --roll: 38px; }
+.unroll { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; top: calc(var(--roll) + 40px); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; clip-path: inset(-60px -60px -4px); }
+.roller.bottom { flex: none; position: sticky; bottom: 26px; }
+.handmade .roller.bottom::before { content: ''; display: block; position: absolute; z-index: -2; left: 6px; right: 6px; top: 55%; bottom: auto; width: auto; height: 240px; border: 0; border-radius: 0; background: url('art/paper.webp'), var(--vellum); }
+@media (min-width: 900px) { .scroll-text { padding: 70px 64px 74px; } .scroll { --roll: 48px; padding-bottom: 28px; } .roller { height: 48px; } }
+
+/* ---------- domains ---------- */
+.domains-intro { text-align: center; padding-block: 20px 0; }
+.domains-intro > p { max-width: 36rem; margin: .7em auto 1.6em; }
+.windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vw, 24px); margin: 0 auto; }
+@media (max-width: 599px) { .windows { grid-template-columns: repeat(2, 1fr); gap: 18px 14px; } }
+.windows img { display: block; width: 100%; transition: transform .35s, filter .35s; }
+.windows a:hover img, .windows a:focus-visible img { transform: translateY(-8px); filter: brightness(1.14) saturate(1.1) drop-shadow(0 0 16px var(--gold)); }
+
+.domain { text-align: center; }
+.domain .bits { position: absolute; inset: 0; }
+.bit { position: absolute; max-width: none; rotate: var(--r, 0deg); }
+.domain-text { pointer-events: none; }                             /* on phones it lies over the pictures you can press */
+.domain-text > h3, .domain-text > p { pointer-events: auto; }
+.domain-text .shield { width: 190px; }
+.domain h3 { font-size: clamp(3.2rem, 14vw, 4.8rem); margin: .1em 0 .22em; }
+.domain p { font-size: 1.3rem; line-height: 1.48; }
+.domain .steward { font-style: italic; margin: 0; }
+.forms h3 { color: var(--red); } .narrative h3 { color: var(--blue); } .hearth h3 { color: var(--green); } .mechanica h3 { color: var(--gold-ink); }
+/* phone: pictures cluster above and below the words */
+.domain { padding-top: 64px; padding-bottom: 308px; }
+.bit { left: var(--mx); width: var(--mw); top: var(--mt, auto); bottom: var(--mb, auto); }
+@media (max-width: 899px) {
+    [data-side="left"].domain .bits { left: calc(var(--gutter) - 4px); right: 8px; }
+    [data-side="right"].domain .bits { right: calc(var(--gutter) - 4px); left: 8px; }
+    .domain-text { padding-top: 14px; }
+    .domain-text .shield { width: 40%; max-width: 168px; }
+    .domain h3 { margin-top: 1.05em; }
+}
+/* desktop: pictures ring the words */
+@media (min-width: 900px) {
+    .domain { min-height: 722px; padding-block: 40px; }
+    .domain-text { width: 350px; margin: 0 auto; }
+    .domain-text .shield { width: 250px; }
+    /* Pictures shrink with the page, and never come closer to the middle than the edge of the text.
+       --x is where a picture would like to be. The ones on the right are marked .r in the page. */
+    .domain { --size: 1; --keep: 187px; }
+    .bit { width: calc(var(--w) * var(--size)); left: min(var(--x), 50% - var(--keep) - var(--w) * var(--size)); top: var(--y); bottom: auto; }
+    .bit.r { left: max(var(--x), 50% + var(--keep)); }
+    .page > .domain { padding-inline: 0; }
+}
+@media (min-width: 900px) and (max-width: 1139px) { .domain { --size: .86; } }
+@media (min-width: 900px) and (max-width: 1019px) { .domain { --size: .74; } .domain h3 { font-size: 4.1rem; } }
+@media (max-width: 379px) { .domain h3 { margin-top: 2.6em; } }      /* the smallest phones: start the words below the pictures */
+/* Two gears that mesh: 16 teeth and 8. Sizes and places are all shares of the box (the big gear's width), so they fit
+   together at any size. The small gear's centre is 67.15% of that width away, at 135deg (down and to the left).
+   If that angle changes, turn both starting angles by the same amount, here and in manuscript.js. */
+.gears { aspect-ratio: 1; }
+@media (max-width: 899px) { .gears { --r: -25deg; left: min(var(--mx), 100% - var(--mw)); } }     /* swing the pair round to clear the shield */
+@media (max-width: 379px) { .gears { width: 80px; left: calc(100% - 80px); } }
+.gears img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; rotate: 135deg; }
+.gears img + img { left: -24.23%; top: 70.73%; width: 53.5%; rotate: 157.5deg; }
+.plays { transform-origin: 50% 85%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bit[data-move="flicker"] { animation: flicker 2.6s infinite steps(7); transform-origin: 50% 100%; }
+@keyframes flicker { 0%, 100% { filter: brightness(1); } 20% { filter: brightness(1.12); } 45% { filter: brightness(1.02); } 60% { filter: brightness(1.16); } 80% { filter: brightness(.98); } }
+
+.coda { padding-block: 80px 30px; }
+.coda p { max-width: 38rem; margin: 0 auto; font-size: 1.32rem; }
+@media (max-width: 599px) { .coda p, .night > .intro { padding-inline: 18px; } }
+.procession { --tall: clamp(150px, 26vw, 250px); height: var(--tall); overflow-x: clip; overflow-y: visible; border-bottom: 4px solid var(--outline); }
+.walkers { position: absolute; bottom: -7px; left: 50%; height: 100%; aspect-ratio: 759 / 323; margin-left: calc(var(--tall) * -1.22); }
+.walkers img { position: absolute; max-width: none; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- calendar: a purple-dyed leaf written in gold ---------- */
+.night { padding: 70px 14px 80px; color: #f5e6c3; text-align: center; }
+.night::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background:
+        radial-gradient(ellipse at 50% 20%, #6d3a5e, var(--plum) 40%, var(--plum-deep));
+    border-block: 4px solid var(--outline); box-shadow: inset 0 7px 0 var(--gold), inset 0 10px 0 var(--outline), inset 0 -7px 0 var(--gold), inset 0 -10px 0 var(--outline);
+}
+.night h2 { color: var(--gold-light); }
+.night .intro { margin: .5em auto 1.6em; max-width: 30rem; text-wrap: balance; }
+.subscribe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 34px auto 0; font-size: 1rem; color: #f0d9a8; }
+.subscribe a { color: inherit; text-decoration: none; border: 1px solid #f0d9a88c; border-radius: 3px; padding: 7px 12px; line-height: 1.2; }
+.subscribe a:hover { color: var(--gold-light); border-color: currentColor; }
+.subscribe p, .subscribe span { flex-basis: 100%; margin: 0; }
+.subscribe p { font-size: .9rem; font-style: italic; opacity: .85; text-wrap: balance; }
+.almanac { max-width: 980px; margin: auto; }
+.year-list, .holy-days button {
+    background: linear-gradient(90deg, #a8683a26, transparent 10%, transparent 90%, #a8683a26), var(--vellum-light);
+    border: 2px solid var(--outline);
+    box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 5px var(--outline), 0 10px 18px -9px #180618;
+}
+.year-list { padding: 18px 22px; scroll-margin-top: 32px; }
+.almanac button {
+    color: var(--ink); cursor: pointer; font: 1.23rem/1.25 'Lindum', Georgia, serif;
+    text-align: left; width: 100%; display: grid; grid-template-columns: 3.55em 1fr 26px;
+    align-items: center; gap: 5px; scroll-margin-top: 16px;
+}
+.year-list button { min-height: 64px; background: none; border: 0; padding: 10px 0; }
+.year-list button + button { border-top: 1px solid #a8683a77; }
+.almanac button span { color: var(--red); font: 600 1.12rem/1.3 'EB Garamond', Georgia, serif; }
+.almanac button small { display: block; font-size: .82em; font-weight: 400; line-height: 1; }
+.almanac button:hover, .almanac button[aria-expanded="true"] { color: var(--red); }
+.almanac button[aria-expanded="true"]::after {
+    content: ''; width: 26px; height: 26px; background: url('art/ornament-starburst.webp') center / contain no-repeat;
+}
+.holy-days { max-width: 640px; margin: auto; text-align: left; }
+.holiday { padding: 0 8px; }
+.holiday + .holiday { margin-top: 60px; }
+.year-list:not([hidden]) + .holy-days .holiday { margin: 0; }
+@media (min-width: 900px) {
+    .almanac:has(.year-list:not([hidden])) { display: grid; grid-template-columns: 42% 1fr; column-gap: 5%; align-items: start; }
+    /* Stack the pages in one grid cell so the tallest celebration sets the
+       height. Keep the unenhanced list and mobile disclosure layout in flow. */
+    .year-list:not([hidden]) + .holy-days { display: grid; width: 100%; align-items: start; }
+    .year-list:not([hidden]) + .holy-days .holiday { grid-area: 1 / 1; min-width: 0; }
+    .year-list:not([hidden]) + .holy-days .holiday[hidden] { display: block; visibility: hidden; }
+    /* The subscribe links sit under the list, beside the open celebration. */
+    .almanac:has(.year-list:not([hidden])) { grid-template-rows: auto 1fr; }
+    .year-list:not([hidden]) + .holy-days { grid-area: 1 / 2 / span 2; margin-block: 0; }
+    .year-list:not([hidden]) ~ .subscribe { grid-area: 2 / 1; margin-top: 26px; }
+    .night[data-side] { padding-inline: 42px 138px; }
+    .holiday .body { font-size: 1.16rem; line-height: 1.45; }
+}
+@media (max-width: 899px) {
+    .night[data-side] { padding: 44px 16px 54px 12px; }
+    .holy-days button { scroll-margin-top: 76px; font-size: 1.1rem; margin-top: 6px; padding: 16px; }
+    .holy-days .upcoming[aria-expanded="false"]::after { content: ''; width: 26px; height: 26px; background: url('art/ornament-starburst.webp') center / contain no-repeat; }
+    .holy-days button:focus-visible { outline-color: var(--gold-light); }
+    .holy-days button[aria-expanded="false"]::after { content: '+'; color: var(--red); font: 1.6rem/1 Georgia; text-align: center; }
+    .holy-days button[aria-expanded="true"]::after { background: none; content: '−'; text-align: center; font: 1.6rem/1 Georgia; }
+    .holiday { padding: 18px 34px 28px 18px; }
+}
+.holiday h3 { font-size: clamp(2.1rem, 8vw, 3rem); color: var(--gold-light); text-align: center; margin: 6px 0 14px; }
+.holiday .bannered { margin-inline: -14px; }
+.holiday .bannered img { display: block; margin: 0 auto; width: 100%; max-width: 620px; }
+.holiday .when { text-align: center; margin: 0; color: #f0d9a8; }
+.holiday .tag { display: block; font-size: 1rem; font-style: italic; opacity: .85; }
+.holiday .lede { font-size: 1.4rem; line-height: 1.4; font-style: italic; text-align: center; text-wrap: balance; }
+.holiday-pic { display: block; width: auto; max-width: min(260px, 66%); max-height: 240px; margin: 24px auto 0; filter: drop-shadow(0 0 1px #f7ecd2) drop-shadow(0 0 1px #f7ecd2) drop-shadow(0 0 1px #f7ecd2); }
+
+/* ---------- events ---------- */
+.tidings { padding-block: 16px 26px; text-align: center; }
+.notes { max-width: 850px; margin: 24px auto 0; display: grid; gap: 34px; }
+.note img { width: auto; height: 110px; transform-origin: 50% 0; }
+.note h3 { font-size: 2rem; color: var(--plum); margin-bottom: .3em; }
+.note p { max-width: 23rem; margin: auto; overflow-wrap: anywhere; }
+.door-note { border-bottom: 1px solid var(--stitch); padding-bottom: 36px; }
+.door-note img { height: 170px; }
+.door-note h3 { font-size: clamp(2.35rem, 5vw, 3.1rem); }
+.door-note .button { display: inline-block; margin-top: 18px; }
+@media (min-width: 700px) {
+    .notes { grid-template-columns: 1fr 1fr; }
+    .door-note { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 7%; text-align: left; }
+    .door-note p { margin: 0; }
+    .door-note img { height: 240px; }
+}
+
+/* ---------- inspiration ---------- */
+.inspiration { padding-block: 30px 66px; }
+.inspiration > p { margin: .75em 0 1em; max-width: 33rem; }
+.quill { float: right; width: min(230px, 29%); margin: 0 0 24px 16px; }
+.inspiration ul { list-style: none; padding: 0; margin: 0; max-width: 42rem; }
+.inspiration li { border-top: 1px solid #a8683a77; padding: 18px 0 18px 42px; background: url('art/ornament-quatrefoil-blue.webp') 0 21px / 28px no-repeat; }
+.inspiration li a { font: 1.5rem/1.2 'Lindum', Georgia, serif; }
+.inspiration li span { display: block; font-style: italic; color: var(--plum); }
+.inspiration li p { margin: 4px 0 0; }
+@media (max-width: 899px) {
+    .quill { width: 24%; }
+    .inspiration h2 { font-size: clamp(2rem, 8vw, 3.6rem); }
+    .inspiration ul { clear: both; }
+    .inspiration li { padding-left: 28px; background-size: 19px; }
+}
+
+/* ---------- make a mark ---------- */
+.mark { padding: 10px 5px 62px; }
+.mark-card {
+    max-width: 780px; margin: 0 auto; padding: 26px clamp(18px, 4vw, 40px) 20px; text-align: center;
+    background: var(--vellum-light); border: 3px solid var(--outline);
+    box-shadow: inset 0 0 0 7px var(--blue), inset 0 0 0 9px var(--outline), inset 0 0 0 13px var(--gold), inset 0 0 0 15px var(--outline), 0 20px 34px -16px rgba(44,20,10,.7);
+}
+.snail { width: clamp(96px, 18vw, 145px); margin-bottom: 4px; }
+.mark h2 { color: var(--blue); }
+.mark-card > p { max-width: 28rem; margin: .5em auto 1em; }
+#vellum {
+    display: block; width: 100%; height: clamp(260px, 70vw, 400px); touch-action: none; cursor: crosshair;
+    background: #f8e4b6; border: 2px solid var(--outline); box-shadow: inset 0 0 40px rgba(168,104,58,.45);
+}
+.pots { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 14px 0 6px; }
+.pot { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--outline); cursor: pointer; padding: 0; box-shadow: inset 0 6px 8px rgba(255,255,255,.35), inset 0 -6px 8px rgba(0,0,0,.25); }
+.pot[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wipe, .button {
+    font: 1.35rem/1 'Lindum', serif; color: var(--vellum-light); background: var(--red); text-decoration: none; cursor: pointer;
+    border: 3px solid var(--outline); box-shadow: inset 0 0 0 2px var(--gold); padding: 12px 20px 11px;
+}
+.wipe:hover, .button:hover { background: var(--plum); color: #fff; }
+.wipe { background: var(--plum); }
+.mark-card .fine { font-size: 1.12rem; margin: .5em auto; color: var(--plum); }
+@media (max-width: 520px) {
+    .pots { gap: 10px; }
+    .pot { width: 42px; height: 42px; }
+    .wipe { padding: 11px 14px; }
+    .mark-card > p { font-size: 1.12rem; line-height: 1.35; }
+}
+
+@media (max-width: 350px) {
+    .pots { gap: 7px; }
+    .pot { width: 38px; height: 38px; }
+    .wipe { padding-inline: 9px; }
+}
+
+/* ---------- give ---------- */
+.give { text-align: center; padding-block: 20px 70px; }
+.give p { max-width: 30rem; margin-inline: auto; }
+.give h2 { margin-bottom: .3em; }
+.give .button { display: inline-block; font-size: 1.9rem; padding: 16px 44px 14px; }
+.give > img { display: block; width: min(420px, 100%); margin: 96px auto 0; }      /* room for the vine to swing over and drop into the vase */
+@media (min-width: 900px) { .give > img { margin-top: 140px; } }
+
+footer { color: #e8d2a0; text-align: center; padding: 50px 20px 46px; }
+footer img { width: min(380px, 80vw); filter: invert(.86) sepia(.6) saturate(1.5); }
+footer a { color: var(--gold-light); }
+footer a:hover { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+footer nav { display: flex; gap: 0 26px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+footer nav a { padding-block: 7px; }
