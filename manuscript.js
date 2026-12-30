@@ -188,13 +188,13 @@
         svg.textContent = '';
         stems = []; buds = []; stemTip = budTip = 0;
 
-        // 1. The points it passes through. The first is the painted star; the last is the mouth of the vase.
+        // 1. The points it passes through. The first is the right edge of the painted mark, between two rays; the last is the mouth of the vase.
         var at = function (el, fx, fy) {
             var r = el.getBoundingClientRect();
             return { x: r.left - P.left + r.width * fx, y: r.top - P.top + r.height * fy };
         };
         var hand = document.getElementById('first-mark');
-        var start = at(hand, .79, .2);
+        var start = at(hand, .8, .212);
         var end = at(document.getElementById('last-vase'), .534, .52);
         var drop = wide ? 100 : 64;                // the last stretch falls straight into the vase
         // Loops for each crossing in turn: how far along (0-1), and how big. An empty one just meanders.
