@@ -181,14 +181,14 @@ a:hover { color: var(--red); }
 
 /* ---------- opening ---------- */
 .first-hand {
-    width: min(400px, 74vw); aspect-ratio: 309 / 355; max-height: 46svh; margin-bottom: 10px;
+    width: min(400px, 74vw, 46svh * 720 / 708); aspect-ratio: 720 / 708; margin-bottom: 10px;
 }
 .first-hand img { width: 100%; height: 100%; object-fit: contain; }
 .first-hand .painted { animation: ink-in .42s ease-out; }
 @media (scripting: enabled) {
     /* Keep a small mark at the vine's origin if the painting is slow or unavailable. */
     .first-hand:not(:has(.painted))::before {
-        content: '✦'; position: absolute; left: 79%; top: 20%; transform: translate(-50%, -50%);
+        content: '✦'; position: absolute; left: 71%; top: 23%; transform: translate(-50%, -50%);
         color: var(--gold); font: 4rem/1 Georgia, serif; text-shadow: 0 1px 1px var(--gold-ink);
         animation: ink-in .3s .16s backwards;
     }
